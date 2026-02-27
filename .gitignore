@@ -1,0 +1,25 @@
+__pycache__/
+*.py[cod]
+*.pyd
+.Python
+
+# Virtualenvs
+venv/
+.venv/
+env/
+.env/
+
+# Local databases / instance
+instance/
+*.db
+
+# Uploads (optional: keep tracked if you want demo assets in git)
+# uploads/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+

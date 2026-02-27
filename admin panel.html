@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - BloodBridge</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        const API_BASE = 'http://localhost:5000';
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'custom-red': '#C9184A',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8f9fa 0%, #fef5f8 50%, #f8f9fa 100%);
+            background-attachment: fixed;
+        }
+
+        @keyframes gradientShift {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        .gradient-bg {
+            background: linear-gradient(-45deg, #fef5f8, #f8f9fa, #fff5f7, #f8f9fa);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        .fade-in-delay-1 {
+            animation: fadeIn 0.8s ease-out 0.2s forwards;
+            opacity: 0;
+        }
+
+        
+
+        .logo-container {
+            transition: transform 0.3s ease;
+        }
+
+        .logo-container:hover {
+            transform: scale(1.02);
+        }
+
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: #C9184A;
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        .floating-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes particleFloat {
+            0%, 100% {
+                transform: translateY(0) translateX(0);
+                opacity: 0.2;
+            }
+            50% {
+                transform: translateY(-30px) translateX(15px);
+                opacity: 0.4;
+            }
+        }
+
+        .particle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: #C9184A;
+            border-radius: 50%;
+            opacity: 0.2;
+            animation: particleFloat 8s ease-in-out infinite;
+        }
+
+        .particle:nth-child(1) { left: 15%; top: 25%; animation-delay: 0s; }
+        .particle:nth-child(2) { left: 35%; top: 55%; animation-delay: 2s; }
+        .particle:nth-child(3) { left: 55%; top: 35%; animation-delay: 4s; }
+        .particle:nth-child(4) { left: 75%; top: 65%; animation-delay: 6s; }
+        .particle:nth-child(5) { left: 85%; top: 45%; animation-delay: 1s; }
+
+        .request-card {
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+
+        .request-card:hover {
+            border-left-color: #C9184A;
+            box-shadow: 0 8px 20px rgba(201, 24, 74, 0.15);
+            transform: translateX(4px);
+        }
+
+        .action-btn {
+            transition: all 0.3s ease;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .tab-btn {
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #C9184A 0%, #A01339 100%);
+            color: white;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .request-item {
+            animation: slideIn 0.4s ease-out forwards;
+        }
+
+        .badge-pending {
+            background-color: #FEF3C7;
+            color: #92400E;
+        }
+
+        .badge-verified {
+            background-color: #D1FAE5;
+            color: #065F46;
+        }
+
+        .badge-rejected {
+            background-color: #FEE2E2;
+            color: #991B1B;
+        }
+    </style>
+</head>
+<body class="gradient-bg flex flex-col min-h-screen">
+
+    <!-- Floating particles background -->
+    <div class="floating-particles">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="w-full bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center space-x-3 logo-container">
+                <div class="h-11 w-11 bg-custom-red rounded-lg flex items-center justify-center shadow-sm">
+                    <svg class="h-6 w-6 text-white" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl font-semibold text-custom-red tracking-tight">BloodBridge Admin</h1>
+                    <p class="text-xs text-gray-500 font-medium">Patient Verification Dashboard</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-6">
+                <div class="flex items-center space-x-2">
+                    <div class="h-8 w-8 bg-custom-red rounded-full flex items-center justify-center text-white text-sm font-semibold">
+                        A
+                    </div>
+                    <span class="text-gray-700 font-medium text-sm">Admin</span>
+                </div>
+                <a href="Home.html" class="nav-link text-gray-700 font-medium hover:text-custom-red px-3 py-2">Logout</a>
+            </div>
+        </div>
+        
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow max-w-7xl mx-auto p-6 w-full relative z-10">
+        <!-- Page Header -->
+        <div class="mb-8 fade-in">
+            <h2 class="text-3xl font-bold text-gray-800 mb-2">Patient Request Verification</h2>
+            <p class="text-gray-600">Review and verify patient blood request information</p>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8 fade-in">
+            <div class="bg-white p-6 rounded-xl shadow-md border-l-4 border-yellow-500">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-600 font-medium">Pending</p>
+                        <p id="pending-count" class="text-3xl font-bold text-gray-800">5</p>
+                    </div>
+                    <div class="h-12 w-12 bg-yellow-100 rounded-lg flex items-center justify-center">
+                        <svg class="h-6 w-6 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-md border-l-4 border-green-500">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-600 font-medium">Verified</p>
+                        <p id="verified-count" class="text-3xl font-bold text-gray-800">12</p>
+                    </div>
+                    <div class="h-12 w-12 bg-green-100 rounded-lg flex items-center justify-center">
+                        <svg class="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-md border-l-4 border-red-500">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-600 font-medium">Rejected</p>
+                        <p id="rejected-count" class="text-3xl font-bold text-gray-800">3</p>
+                    </div>
+                    <div class="h-12 w-12 bg-red-100 rounded-lg flex items-center justify-center">
+                        <svg class="h-6 w-6 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-md border-l-4 border-custom-red">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm text-gray-600 font-medium">Total</p>
+                        <p id="total-count" class="text-3xl font-bold text-gray-800">20</p>
+                    </div>
+                    <div class="h-12 w-12 bg-red-100 rounded-lg flex items-center justify-center">
+                        <svg class="h-6 w-6 text-custom-red" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="bg-white p-2 rounded-xl shadow-md mb-6 fade-in-delay-1">
+            <div class="flex gap-2">
+                <button class="tab-btn active px-6 py-3 rounded-lg font-semibold text-sm transition-all" data-filter="all">
+                    All Requests
+                </button>
+                <button class="tab-btn px-6 py-3 rounded-lg font-semibold text-sm bg-gray-100 text-gray-700" data-filter="pending">
+                    Pending
+                </button>
+                <button class="tab-btn px-6 py-3 rounded-lg font-semibold text-sm bg-gray-100 text-gray-700" data-filter="verified">
+                    Verified
+                </button>
+                <button class="tab-btn px-6 py-3 rounded-lg font-semibold text-sm bg-gray-100 text-gray-700" data-filter="rejected">
+                    Rejected
+                </button>
+            </div>
+        </div>
+
+        <!-- Requests List -->
+        <div id="requests-container" class="space-y-4 fade-in-delay-1">
+            <!-- Request cards will be dynamically inserted here -->
+        </div>
+    </main>
+
+    <!-- Verification Modal -->
+    <div id="verificationModal" class="hidden fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div class="p-6 border-b border-gray-200">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-2xl font-bold text-gray-800">Patient Request Details</h3>
+                    <button id="closeModal" class="text-gray-400 hover:text-gray-600 transition-colors p-2 rounded-lg hover:bg-gray-100">
+                        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            
+            <div id="modalContent" class="p-6">
+                <!-- Modal content will be dynamically inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="w-full bg-white border-t border-gray-200 mt-8 relative z-10">
+        <div class="max-w-7xl mx-auto px-6 py-8 text-center">
+            <p class="text-sm font-semibold text-gray-700 mb-1">Official Rights</p>
+            <p class="text-xs text-gray-500">Copyright © 2023 - 2025. All Rights Reserved. Site Designed & Maintained By BloodBridge.com</p>
+        </div>
+    </footer>
+
+    <script>
+        // Donor registrations pulled from backend
+        let allDonors = [];
+        let donorRequests = [];
+
+        let currentFilter = 'all';
+
+        function renderRequests(filter = 'all') {
+            const container = document.getElementById('requests-container');
+            container.innerHTML = '';
+
+            const filtered = filter === 'all' 
+                ? donorRequests 
+                : donorRequests.filter(req => req.status === filter);
+
+            if (filtered.length === 0) {
+                container.innerHTML = '<div class="text-center py-12"><p class="text-gray-500">No requests found</p></div>';
+                return;
+            }
+
+            filtered.forEach((request, index) => {
+                const card = document.createElement('div');
+                card.className = 'request-card request-item bg-white p-6 rounded-xl shadow-md';
+                card.style.animationDelay = `${index * 0.1}s`;
+                card.style.opacity = '0';
+
+                const urgencyColors = {
+                    'Donor': 'bg-green-100 text-green-800'
+                };
+
+                const statusBadge = request.status === 'pending' ? 'badge-pending' :
+                                   request.status === 'verified' ? 'badge-verified' : 'badge-rejected';
+
+                card.innerHTML = `
+                    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                        <div class="flex-grow">
+                            <div class="flex items-center gap-3 mb-2">
+                                <h3 class="text-xl font-bold text-gray-800">${request.full_name}</h3>
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold ${statusBadge}">
+                                    ${request.status.charAt(0).toUpperCase() + request.status.slice(1)}
+                                </span>
+                                <span class="px-3 py-1 rounded-full text-xs font-semibold ${urgencyColors['Donor']}">
+                                    Donor
+                                </span>
+                            </div>
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                                <div>
+                                    <p class="text-gray-500">Blood Type</p>
+                                    <p class="font-semibold text-custom-red">${request.blood_type}</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-500">Phone</p>
+                                    <p class="font-semibold text-gray-800">${request.phone}</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-500">Email</p>
+                                    <p class="font-semibold text-gray-800">${request.email}</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-500">Registered</p>
+                                    <p class="font-semibold text-gray-800">${new Date(request.created_at).toLocaleDateString()}</p>
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                <p class="text-sm text-gray-600">
+                                    <span class="font-medium">Location:</span> ${[request.city, request.district, request.state].filter(Boolean).join(', ')}
+                                </p>
+                            </div>
+                        </div>
+                        <div class="flex md:flex-col gap-2">
+                            <button onclick="viewDetails(${request.id})" class="action-btn px-4 py-2 bg-blue-600 text-white rounded-lg font-semibold text-sm hover:bg-blue-700">
+                                View Details
+                            </button>
+                            ${request.status === 'pending' ? `
+                                <button onclick="verifyRequest(${request.id})" class="action-btn px-4 py-2 bg-green-600 text-white rounded-lg font-semibold text-sm hover:bg-green-700">
+                                    Verify
+                                </button>
+                                <button onclick="rejectRequest(${request.id})" class="action-btn px-4 py-2 bg-red-600 text-white rounded-lg font-semibold text-sm hover:bg-red-700">
+                                    Reject
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function viewDetails(id) {
+            const request = donorRequests.find(r => r.id === id);
+            const modal = document.getElementById('verificationModal');
+            const content = document.getElementById('modalContent');
+
+            content.innerHTML = `
+                <div class="space-y-6">
+                    <div class="grid grid-cols-2 gap-6">
+                        <div>
+                            <p class="text-sm text-gray-500 mb-1">Full Name</p>
+                            <p class="font-semibold text-gray-800">${request.full_name}</p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500 mb-1">Blood Type</p>
+                            <p class="font-semibold text-custom-red">${request.blood_type}</p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500 mb-1">Phone</p>
+                            <p class="font-semibold text-gray-800">${request.phone}</p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500 mb-1">Email</p>
+                            <p class="font-semibold text-gray-800">${request.email}</p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500 mb-1">Gender</p>
+                            <p class="font-semibold text-gray-800">${request.gender || '-'}</p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500 mb-1">Date of Birth</p>
+                            <p class="font-semibold text-gray-800">${request.dob || '-'}</p>
+                        </div>
+                        <div class="col-span-2">
+                            <p class="text-sm text-gray-500 mb-1">Location</p>
+                            <p class="font-semibold text-gray-800">${[request.city, request.district, request.state].filter(Boolean).join(', ')}</p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500 mb-1">Age</p>
+                            <p class="font-semibold text-gray-800">${request.age || '-'}</p>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500 mb-1">Registered</p>
+                            <p class="font-semibold text-gray-800">${new Date(request.created_at).toLocaleString()}</p>
+                        </div>
+                        <div class="col-span-2">
+                            <p class="text-sm text-gray-500 mb-1">ID Document</p>
+                            ${request.document_url ? `<a href="${request.document_url}" target="_blank" class="text-custom-red underline">View Document</a>` : '<span class="text-gray-500">-</span>'}
+                            ${request.document_url ? `<div class="mt-3"><img src="${request.document_url}" alt="ID Document" class="max-h-64 rounded border"/></div>` : ''}
+                        </div>
+                    </div>
+                    ${request.status === 'pending' ? `
+                        <div class="flex gap-4 pt-4 border-t border-gray-200">
+                            <button onclick="verifyRequest(${request.id})" class="flex-1 bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition-all">
+                                Verify Request
+                            </button>
+                            <button onclick="rejectRequest(${request.id})" class="flex-1 bg-red-600 text-white py-3 rounded-lg font-semibold hover:bg-red-700 transition-all">
+                                Reject Request
+                            </button>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+
+            modal.classList.remove('hidden');
+        }
+
+        function verifyRequest(id) {
+            fetch(`${API_BASE}/api/admin/donors/${id}/verify`, { method: 'POST' })
+                .then(() => reloadData())
+                .then(() => {
+                    document.getElementById('verificationModal').classList.add('hidden');
+                    alert('Donor verified successfully!');
+                });
+        }
+
+        function rejectRequest(id) {
+            fetch(`${API_BASE}/api/admin/donors/${id}/reject`, { method: 'POST' })
+                .then(() => reloadData())
+                .then(() => {
+                    document.getElementById('verificationModal').classList.add('hidden');
+                    alert('Donor rejected.');
+                });
+        }
+
+        function updateStats() {
+            document.getElementById('pending-count').textContent = allDonors.filter(r => r.status === 'pending').length;
+            document.getElementById('verified-count').textContent = allDonors.filter(r => r.status === 'verified').length;
+            document.getElementById('rejected-count').textContent = allDonors.filter(r => r.status === 'rejected').length;
+            document.getElementById('total-count').textContent = allDonors.length;
+        }
+
+        // Tab buttons
+        function setActiveTab(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                b.classList.remove('active');
+                b.classList.add('bg-gray-100', 'text-gray-700');
+                if (b.dataset.filter === filter) {
+                    b.classList.add('active');
+                    b.classList.remove('bg-gray-100', 'text-gray-700');
+                }
+            });
+            donorRequests = currentFilter === 'all' ? allDonors : allDonors.filter(r => r.status === currentFilter);
+            renderRequests(currentFilter);
+        }
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                setActiveTab(this.dataset.filter);
+            });
+        });
+
+        // Close modal
+        document.getElementById('closeModal').addEventListener('click', () => {
+            document.getElementById('verificationModal').classList.add('hidden');
+        });
+
+        async function reloadData() {
+            const res = await fetch(`${API_BASE}/api/admin/donors`);
+            const data = await res.json();
+            allDonors = data.results || [];
+            donorRequests = currentFilter === 'all' ? allDonors : allDonors.filter(r => r.status === currentFilter);
+            updateStats();
+            renderRequests(currentFilter);
+        }
+
+        // Initialize
+        reloadData();
+    </script>
+</body>
+</html>

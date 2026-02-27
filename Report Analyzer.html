@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blood Report Analyzer - BloodBridge</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'custom-red': '#C9184A',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8f9fa 0%, #fef5f8 50%, #f8f9fa 100%);
+            background-attachment: fixed;
+        }
+
+        /* Animated gradient background */
+        @keyframes gradientShift {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        .gradient-bg {
+            background: linear-gradient(-45deg, #fef5f8, #f8f9fa, #fff5f7, #f8f9fa);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+        }
+
+        /* Fade-in animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        .fade-in-delay {
+            animation: fadeIn 0.8s ease-out 0.3s forwards;
+            opacity: 0;
+        }
+
+        
+
+        /* Logo container hover */
+        .logo-container {
+            transition: transform 0.3s ease;
+        }
+
+        .logo-container:hover {
+            transform: scale(1.02);
+        }
+
+        /* Navigation link hover */
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: #C9184A;
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* Input field animations */
+        .input-field {
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(201, 24, 74, 0.15);
+            background-color: white;
+        }
+
+        /* Button animation */
+        .analyze-btn {
+            background: linear-gradient(135deg, #C9184A 0%, #A01339 100%);
+            transition: all 0.3s ease;
+        }
+
+        .analyze-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(201, 24, 74, 0.3);
+        }
+
+        /* Floating particles */
+        .floating-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes particleFloat {
+            0%, 100% {
+                transform: translateY(0) translateX(0);
+                opacity: 0.2;
+            }
+            50% {
+                transform: translateY(-30px) translateX(15px);
+                opacity: 0.4;
+            }
+        }
+
+        .particle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: #C9184A;
+            border-radius: 50%;
+            opacity: 0.2;
+            animation: particleFloat 8s ease-in-out infinite;
+        }
+
+        .particle:nth-child(1) { left: 15%; top: 25%; animation-delay: 0s; }
+        .particle:nth-child(2) { left: 35%; top: 55%; animation-delay: 2s; }
+        .particle:nth-child(3) { left: 55%; top: 35%; animation-delay: 4s; }
+        .particle:nth-child(4) { left: 75%; top: 65%; animation-delay: 6s; }
+        .particle:nth-child(5) { left: 85%; top: 45%; animation-delay: 1s; }
+
+        /* Result item animation */
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .result-item {
+            animation: slideInLeft 0.4s ease-out forwards;
+        }
+
+        .result-item:nth-child(1) { animation-delay: 0.1s; opacity: 0; }
+        .result-item:nth-child(2) { animation-delay: 0.2s; opacity: 0; }
+        .result-item:nth-child(3) { animation-delay: 0.3s; opacity: 0; }
+        .result-item:nth-child(4) { animation-delay: 0.4s; opacity: 0; }
+        .result-item:nth-child(5) { animation-delay: 0.5s; opacity: 0; }
+        .result-item:nth-child(6) { animation-delay: 0.6s; opacity: 0; }
+
+        /* Status badge pulse */
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .status-badge {
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background-color: #C9184A;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background-color: #f1f1f1;
+        }
+
+        /* Card gradient border */
+        .form-card {
+            position: relative;
+            background: white;
+        }
+
+        .form-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 1rem;
+            padding: 2px;
+            background: linear-gradient(135deg, rgba(201, 24, 74, 0.3), rgba(201, 24, 74, 0.1));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="gradient-bg flex flex-col min-h-screen">
+
+    <!-- Floating particles background -->
+    <div class="floating-particles">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="w-full bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center space-x-3 logo-container">
+                <div class="h-11 w-11 bg-custom-red rounded-lg flex items-center justify-center shadow-sm">
+                    <svg class="h-6 w-6 text-white" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl font-semibold text-custom-red tracking-tight">BloodBridge</h1>
+                    <p class="text-xs text-gray-500 font-medium">Where strangers become friends</p>
+                </div>
+            </div>
+            <nav class="flex items-center space-x-6">
+                <a href="Home.html" class="nav-link text-gray-700 font-medium hover:text-custom-red px-3 py-2">Home</a>
+                <a href="dashboard.html" class="nav-link text-gray-700 font-medium hover:text-custom-red px-3 py-2">Dashboard</a>
+            </nav>
+        </div>
+        
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow p-6 relative z-10">
+        <div class="max-w-4xl mx-auto">
+            <!-- Page Header -->
+            <div class="text-center mb-8 fade-in">
+                <h2 class="text-4xl font-bold text-custom-red mb-3">Blood Report Analyzer</h2>
+                <p class="text-gray-600">Enter your blood test values to get an instant analysis</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-5 gap-8">
+                <!-- Input Form -->
+                <div class="lg:col-span-2 fade-in">
+                    <div class="form-card bg-white rounded-2xl shadow-lg p-6">
+                        <h3 class="text-xl font-bold text-gray-800 mb-6 flex items-center">
+                            <svg class="h-6 w-6 text-custom-red mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
+                            Enter Test Values
+                        </h3>
+                        
+                        <form id="analysis-form" class="space-y-4">
+                            <div>
+                                <label for="hemoglobin" class="block text-sm font-medium text-gray-700 mb-1">Hemoglobin (g/dL)</label>
+                                <input type="number" step="0.1" name="hemoglobin" id="hemoglobin" value="14.5" required
+                                    class="input-field w-full px-4 py-3 border border-gray-200 rounded-lg bg-gray-50 focus:outline-none focus:ring-2 focus:ring-custom-red focus:border-transparent">
+                            </div>
+                            
+                            <div>
+                                <label for="rbc" class="block text-sm font-medium text-gray-700 mb-1">RBC (million/µL)</label>
+                                <input type="number" step="0.1" name="rbc" id="rbc" value="5.1" required
+                                    class="input-field w-full px-4 py-3 border border-gray-200 rounded-lg bg-gray-50 focus:outline-none focus:ring-2 focus:ring-custom-red focus:border-transparent">
+                            </div>
+                            
+                            <div>
+                                <label for="wbc" class="block text-sm font-medium text-gray-700 mb-1">WBC (/µL)</label>
+                                <input type="number" step="1" name="wbc" id="wbc" value="8500" required
+                                    class="input-field w-full px-4 py-3 border border-gray-200 rounded-lg bg-gray-50 focus:outline-none focus:ring-2 focus:ring-custom-red focus:border-transparent">
+                            </div>
+                            
+                            <div>
+                                <label for="platelets" class="block text-sm font-medium text-gray-700 mb-1">Platelets (/µL)</label>
+                                <input type="number" step="1" name="platelets" id="platelets" value="300000" required
+                                    class="input-field w-full px-4 py-3 border border-gray-200 rounded-lg bg-gray-50 focus:outline-none focus:ring-2 focus:ring-custom-red focus:border-transparent">
+                            </div>
+                            
+                            <div>
+                                <label for="glucose" class="block text-sm font-medium text-gray-700 mb-1">Glucose Fasting (mg/dL)</label>
+                                <input type="number" step="1" name="glucose" id="glucose" value="95" required
+                                    class="input-field w-full px-4 py-3 border border-gray-200 rounded-lg bg-gray-50 focus:outline-none focus:ring-2 focus:ring-custom-red focus:border-transparent">
+                            </div>
+                            
+                            <div>
+                                <label for="cholesterol" class="block text-sm font-medium text-gray-700 mb-1">Total Cholesterol (mg/dL)</label>
+                                <input type="number" step="1" name="cholesterol" id="cholesterol" value="180" required
+                                    class="input-field w-full px-4 py-3 border border-gray-200 rounded-lg bg-gray-50 focus:outline-none focus:ring-2 focus:ring-custom-red focus:border-transparent">
+                            </div>
+
+                            <button type="submit" class="analyze-btn w-full text-white font-semibold py-4 rounded-lg shadow-lg">
+                                Analyze Report
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Results Section -->
+                <div class="lg:col-span-3 fade-in-delay">
+                    <div id="results-container" class="form-card bg-white rounded-2xl shadow-lg p-6 hidden">
+                        <h3 class="text-xl font-bold text-gray-800 mb-6 flex items-center">
+                            <svg class="h-6 w-6 text-custom-red mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                            </svg>
+                            Analysis Summary
+                        </h3>
+                        
+                        <ul id="analysis-list" class="space-y-3 mb-6">
+                            <!-- Results will be injected here -->
+                        </ul>
+
+                        <!-- Health Score Card -->
+                        <div class="bg-gradient-to-r from-red-50 to-pink-50 p-6 rounded-xl mb-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm text-gray-600 font-medium mb-1">Overall Health Score</p>
+                                    <p id="health-score" class="text-4xl font-bold text-custom-red">--</p>
+                                </div>
+                                <div class="h-16 w-16 bg-white rounded-full flex items-center justify-center shadow-md">
+                                    <svg class="h-8 w-8 text-custom-red" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Disclaimer -->
+                        <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded">
+                            <div class="flex">
+                                <svg class="h-5 w-5 text-yellow-400 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                                </svg>
+                                <div>
+                                    <p class="text-sm font-semibold text-yellow-800">Medical Disclaimer</p>
+                                    <p class="text-xs text-yellow-700 mt-1">This is a simplified analysis for informational purposes only. Always consult a qualified healthcare professional for proper diagnosis and treatment.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full bg-white border-t border-gray-200 mt-8 relative z-10">
+        <div class="max-w-7xl mx-auto px-6 py-8 text-center">
+            <p class="text-sm font-semibold text-gray-700 mb-1">Official Rights</p>
+            <p class="text-xs text-gray-500">Copyright © 2023 - 2025. All Rights Reserved. Site Designed & Maintained By BloodBridge.com</p>
+        </div>
+    </footer>
+
+    <script>
+        const REFERENCE_RANGES = {
+            hemoglobin: { min: 12.0, max: 16.0, name: "Hemoglobin", unit: "g/dL" },
+            rbc: { min: 4.5, max: 5.5, name: "RBC", unit: "million/µL" },
+            wbc: { min: 4500, max: 11000, name: "WBC", unit: "/µL" },
+            platelets: { min: 150000, max: 450000, name: "Platelets", unit: "/µL" },
+            glucose: { min: 70, max: 100, name: "Glucose Fasting", unit: "mg/dL" }, 
+            cholesterol: { min: 0, max: 200, name: "Total Cholesterol", unit: "mg/dL" }
+        };
+
+        function getStatus(key, value) {
+            const { min, max } = REFERENCE_RANGES[key];
+            if (value < min) {
+                return { status: 'Low', colorClass: 'bg-blue-100 text-blue-800 border-blue-200' };
+            } else if (value > max) {
+                return { status: 'High', colorClass: 'bg-red-100 text-red-800 border-red-200' };
+            } else {
+                return { status: 'Normal', colorClass: 'bg-green-100 text-green-800 border-green-200' };
+            }
+        }
+
+        function calculateHealthScore(inputData) {
+            let normalCount = 0;
+            let totalCount = 0;
+
+            for (const key in inputData) {
+                if (REFERENCE_RANGES[key]) {
+                    totalCount++;
+                    const { status } = getStatus(key, inputData[key]);
+                    if (status === 'Normal') normalCount++;
+                }
+            }
+
+            return Math.round((normalCount / totalCount) * 100);
+        }
+
+        function analyzeReport(inputData) {
+            const analysisData = [];
+
+            for (const key in inputData) {
+                if (REFERENCE_RANGES[key]) {
+                    const value = inputData[key];
+                    const rangeInfo = REFERENCE_RANGES[key];
+                    const { status, colorClass } = getStatus(key, value);
+                    
+                    analysisData.push({
+                        name: rangeInfo.name,
+                        value: value.toLocaleString(),
+                        unit: rangeInfo.unit,
+                        status: status,
+                        colorClass: colorClass
+                    });
+                }
+            }
+
+            updateResultsList(analysisData);
+            
+            const healthScore = calculateHealthScore(inputData);
+            document.getElementById('health-score').textContent = healthScore + '%';
+            
+            document.getElementById('results-container').classList.remove('hidden');
+        }
+
+        function updateResultsList(results) {
+            const listElement = document.getElementById('analysis-list');
+            listElement.innerHTML = '';
+
+            results.forEach(item => {
+                const listItem = document.createElement('li');
+                listItem.className = 'result-item flex justify-between items-center bg-white p-4 rounded-lg border-l-4 border-custom-red shadow-sm hover:shadow-md transition-all';
+                
+                listItem.innerHTML = `
+                    <div class="flex-grow">
+                        <span class="font-semibold text-gray-900 block">${item.name}</span>
+                        <span class="text-xs text-gray-500">${item.unit}</span>
+                    </div>
+                    <span class="text-gray-800 font-mono text-sm mx-4">${item.value}</span>
+                    <span class="status-badge font-semibold px-3 py-1 rounded-full text-xs ${item.colorClass} border min-w-[70px] text-center">
+                        ${item.status}
+                    </span>
+                `;
+                listElement.appendChild(listItem);
+            });
+        }
+
+        document.getElementById('analysis-form').addEventListener('submit', function(event) {
+            event.preventDefault();
+            const formData = new FormData(event.target);
+            const data = {};
+            for (let [key, value] of formData.entries()) {
+                data[key] = parseFloat(value);
+            }
+            analyzeReport(data);
+        });
+
+        window.onload = function() {
+            const defaultData = {};
+            document.querySelectorAll('#analysis-form input').forEach(input => {
+                defaultData[input.id] = parseFloat(input.value);
+            });
+            analyzeReport(defaultData);
+        };
+    </script>
+</body>
+</html>

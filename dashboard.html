@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BloodBridge.com - Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'custom-red': '#C9184A',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f9fa;
+        }
+
+        /* Subtle fade-in animation */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+
+        .fade-in-delay-1 {
+            animation: fadeIn 0.6s ease-out 0.1s forwards;
+            opacity: 0;
+        }
+
+        .fade-in-delay-2 {
+            animation: fadeIn 0.6s ease-out 0.2s forwards;
+            opacity: 0;
+        }
+
+        .fade-in-delay-3 {
+            animation: fadeIn 0.6s ease-out 0.3s forwards;
+            opacity: 0;
+        }
+
+        /* Dashboard card hover effect */
+        .dashboard-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid transparent;
+        }
+
+        .dashboard-card:hover {
+            border-color: rgba(201, 24, 74, 0.2);
+            box-shadow: 0 12px 24px rgba(201, 24, 74, 0.15);
+            transform: translateY(-4px);
+        }
+
+        /* Icon animation on hover */
+        .icon-container {
+            transition: all 0.3s ease;
+        }
+
+        .dashboard-card:hover .icon-container {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        
+
+        /* Navigation link hover */
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: #C9184A;
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* Modal animations */
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-overlay {
+            animation: modalFadeIn 0.3s ease-out;
+        }
+
+        .modal-content {
+            animation: modalSlideIn 0.3s ease-out;
+        }
+
+        /* Notification item hover */
+        .notification-item {
+            transition: all 0.2s ease;
+        }
+
+        .notification-item:hover {
+            background-color: #f3f4f6;
+            transform: translateX(4px);
+        }
+
+        /* Countdown timer pulse */
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        .countdown-pulse {
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        /* Logo container hover */
+        .logo-container {
+            transition: transform 0.3s ease;
+        }
+
+        .logo-container:hover {
+            transform: scale(1.02);
+        }
+
+        /* Professional header shadow */
+        header {
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Gradient background for main image section */
+        .gradient-border {
+            background: linear-gradient(135deg, rgba(201, 24, 74, 0.1) 0%, rgba(201, 24, 74, 0.05) 100%);
+        }
+
+        /* Smooth scroll */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Arrow animation */
+        @keyframes arrowSlide {
+            0%, 100% {
+                transform: translateX(0);
+            }
+            50% {
+                transform: translateX(4px);
+            }
+        }
+
+        .dashboard-card:hover .arrow-icon {
+            animation: arrowSlide 0.6s ease-in-out infinite;
+        }
+
+        /* Button hover effect */
+        .btn-primary {
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background-color: #A01339;
+            box-shadow: 0 4px 12px rgba(201, 24, 74, 0.3);
+            transform: translateY(-1px);
+        }
+
+        /* Profile avatar border animation */
+        @keyframes rotateBorder {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .avatar-border {
+            position: relative;
+        }
+
+        .avatar-border::before {
+            content: '';
+            position: absolute;
+            inset: -3px;
+            border-radius: 50%;
+            padding: 3px;
+            background: linear-gradient(45deg, #C9184A, #FF6B9D);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header Section -->
+    <header class="w-full bg-white sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center space-x-3 logo-container">
+                <div class="h-11 w-11 bg-custom-red rounded-lg flex items-center justify-center shadow-sm">
+                    <svg class="h-6 w-6 text-white" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl font-semibold text-custom-red tracking-tight">BloodBridge</h1>
+                    <p class="text-xs text-gray-500 font-medium">Where strangers become friends</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-6">
+                <div class="flex items-center space-x-2">
+                    <div class="h-8 w-8 bg-custom-red rounded-full flex items-center justify-center text-white text-sm font-semibold">
+                        <span id="userInitials">SS</span>
+                    </div>
+                    <p id="userName" class="text-gray-700 font-semibold text-base">Loading...</p>
+                </div>
+                <div class="h-6 w-px bg-gray-300"></div>
+                <a href="#" id="signOutButton" class="nav-link text-gray-700 font-medium hover:text-custom-red px-3 py-2">
+                    Sign Out
+                </a>
+            </div>
+        </div>
+        
+    </header>
+
+    <!-- Main Content Section -->
+    <main class="max-w-7xl mx-auto p-6 md:p-8 flex flex-col lg:flex-row gap-8 flex-grow w-full">
+        
+        <!-- Left Side: Image and Text -->
+        <div class="bg-white rounded-2xl shadow-md p-6 w-full lg:w-2/5 flex flex-col gradient-border fade-in">
+            <div class="relative overflow-hidden rounded-xl mb-4">
+                <img src="blood-transfusion-person-art-collage-600nw-2214042181.webp" alt="Blood donation illustration" class="w-full h-auto rounded-xl">
+            </div>
+            <div class="text-center space-y-2 mt-4">
+                <h3 class="text-2xl font-bold text-gray-800">Give Blood, Give Life</h3>
+                <p class="text-gray-600">Every donation makes a difference in someone's life</p>
+                <div class="pt-4">
+                    <div class="inline-flex items-center space-x-2 text-custom-red">
+                        <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                        </svg>
+                        <span class="text-sm font-semibold">Be a hero today</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side: Dashboard Grid -->
+        <div class="w-full lg:w-3/5 grid grid-cols-1 sm:grid-cols-2 gap-6">
+            
+            <!-- Dashboard Card 1: Profile -->
+            <a href="#" id="profileCard" class="dashboard-card bg-white rounded-xl shadow-md p-6 flex items-start space-x-4 cursor-pointer fade-in">
+                <div class="icon-container flex-shrink-0 flex items-center justify-center w-12 h-12 rounded-xl bg-yellow-100 text-yellow-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                    </svg>
+                </div>
+                <div class="flex-grow">
+                    <h2 class="text-lg font-semibold text-gray-800 mb-1">Profile</h2>
+                    <p class="text-sm text-gray-500 flex items-center">
+                        <span>Edit Profile</span>
+                        <svg class="h-4 w-4 ml-1 arrow-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </p>
+                </div>
+            </a>
+
+            <!-- Dashboard Card 2: Notifications -->
+            <a href="#" id="notificationsCard" class="dashboard-card bg-white rounded-xl shadow-md p-6 flex items-start space-x-4 cursor-pointer fade-in-delay-1">
+                <div class="icon-container flex-shrink-0 flex items-center justify-center w-12 h-12 rounded-xl bg-pink-100 text-pink-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.003 2.003 0 0118 14.595V10c0-3.046-2.454-5.5-5.5-5.5S7 6.954 7 10v4.595a2.003 2.003 0 01-.595 1.405L5 17h5m5 0a2 2 0 11-4 0m4 0z" />
+                    </svg>
+                </div>
+                <div class="flex-grow">
+                    <h2 class="text-lg font-semibold text-gray-800 mb-1">Notifications</h2>
+                    <p class="text-sm text-gray-500 flex items-center">
+                        <span>View Updates</span>
+                        <svg class="h-4 w-4 ml-1 arrow-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </p>
+                </div>
+            </a>
+            
+            <!-- Dashboard Card 3: Blood Donor Registration -->
+            <a href="BloodDonorRegistration.html" class="dashboard-card bg-white rounded-xl shadow-md p-6 flex items-start space-x-4 cursor-pointer fade-in-delay-2">
+                <div class="icon-container flex-shrink-0 flex items-center justify-center w-12 h-12 rounded-xl bg-red-100 text-red-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5A5.4 5.4 0 017.5 3C9.36 3 11 4.23 12 5.64C13 4.23 14.64 3 16.5 3A5.4 5.4 0 0122 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                    </svg>
+                </div>
+                <div class="flex-grow">
+                    <h2 class="text-lg font-semibold text-gray-800 mb-1">Donor Registration</h2>
+                    <p class="text-sm text-gray-500 flex items-center">
+                        <span>Register Now</span>
+                        <svg class="h-4 w-4 ml-1 arrow-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </p>
+                </div>
+            </a>
+
+            <!-- Dashboard Card 4: Find a Blood Donor -->
+            <a href="FindABloodDonor.html" class="dashboard-card bg-white rounded-xl shadow-md p-6 flex items-start space-x-4 cursor-pointer fade-in-delay-3">
+                <div class="icon-container flex-shrink-0 flex items-center justify-center w-12 h-12 rounded-xl bg-blue-100 text-blue-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                </div>
+                <div class="flex-grow">
+                    <h2 class="text-lg font-semibold text-gray-800 mb-1">Find a Donor</h2>
+                    <p class="text-sm text-gray-500 flex items-center">
+                        <span>Search Now</span>
+                        <svg class="h-4 w-4 ml-1 arrow-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </p>
+                </div>
+            </a>
+
+            
+
+            
+
+            <!-- Dashboard Card 6: Report Analyzer -->
+            <a href="Report Analyzer.html" class="dashboard-card bg-white rounded-xl shadow-md p-6 flex items-start space-x-4 cursor-pointer fade-in-delay-1">
+                <div class="icon-container flex-shrink-0 flex items-center justify-center w-12 h-12 rounded-xl bg-purple-100 text-purple-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                    </svg>
+                </div>
+                <div class="flex-grow">
+                    <h2 class="text-lg font-semibold text-gray-800 mb-1">Report Analyzer</h2>
+                    <p class="text-sm text-gray-500 flex items-center">
+                        <span>Track Analytics</span>
+                        <svg class="h-4 w-4 ml-1 arrow-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                        </svg>
+                    </p>
+                </div>
+            </a>
+        </div>
+    </main>
+
+    <!-- Notification Pop-up Modal -->
+    <div id="notificationsModal" class="modal-overlay fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="modal-content bg-white rounded-2xl shadow-2xl p-6 w-11/12 md:w-2/3 lg:w-1/2 max-h-[80vh] flex flex-col">
+            <div class="flex items-center justify-between pb-4 border-b border-gray-200">
+                <h3 class="text-2xl font-bold text-gray-800">Notifications</h3>
+                <button id="closeModal" class="text-gray-400 hover:text-gray-600 transition-colors p-2 rounded-lg hover:bg-gray-100">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            
+            <div id="notificationsList" class="overflow-y-auto mt-4 space-y-3 flex-grow">
+                <p class="text-center text-gray-500 py-8">Loading notifications...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Pop-up Modal -->
+    <div id="profileModal" class="modal-overlay fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="modal-content bg-white rounded-2xl shadow-2xl p-6 w-11/12 md:w-2/3 lg:w-1/2 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-4 border-b border-gray-200">
+                <h3 class="text-2xl font-bold text-gray-800">My Profile</h3>
+                <button id="closeProfileModal" class="text-gray-400 hover:text-gray-600 transition-colors p-2 rounded-lg hover:bg-gray-100">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            
+            <!-- Profile View Mode -->
+            <div id="profileViewMode" class="mt-6 space-y-6">
+                <div id="profileDetails" class="space-y-6">
+                    <p class="text-center text-gray-500 py-8">Loading profile...</p>
+                </div>
+                <div class="flex justify-end">
+                    <button id="editProfileBtn" class="px-4 py-2 bg-custom-red text-white rounded-lg hover:bg-opacity-90 transition-colors">
+                        Edit Profile
+                    </button>
+                </div>
+            </div>
+
+            <!-- Profile Edit Mode -->
+            <div id="profileEditMode" class="mt-6 space-y-6 hidden">
+                <form id="profileUpdateForm" class="space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="editBloodType" class="block text-sm font-medium text-gray-700 mb-2">Blood Type</label>
+                            <select id="editBloodType" name="blood_type" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-custom-red">
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="editPhone" class="block text-sm font-medium text-gray-700 mb-2">Phone Number</label>
+                            <input type="tel" id="editPhone" name="phone" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-custom-red">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label for="editState" class="block text-sm font-medium text-gray-700 mb-2">State</label>
+                        <input type="text" id="editState" name="state" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-custom-red">
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="editDistrict" class="block text-sm font-medium text-gray-700 mb-2">District</label>
+                            <input type="text" id="editDistrict" name="district" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-custom-red">
+                        </div>
+                        <div>
+                            <label for="editCity" class="block text-sm font-medium text-gray-700 mb-2">City</label>
+                            <input type="text" id="editCity" name="city" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-custom-red">
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-end space-x-3 pt-4">
+                        <button type="button" id="cancelEditBtn" class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
+                            Cancel
+                        </button>
+                        <button type="submit" class="px-4 py-2 bg-custom-red text-white rounded-lg hover:bg-opacity-90 transition-colors">
+                            Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer Section -->
+    <footer class="w-full bg-white border-t border-gray-200 mt-8">
+        <div class="max-w-7xl mx-auto px-6 py-8 text-center">
+            <p class="text-sm font-semibold text-gray-700 mb-1">Official Rights</p>
+            <p class="text-xs text-gray-500">Copyright © 2023 - 2025. All Rights Reserved. Site Designed & Maintained By BloodBridge.com</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        const API_BASE = 'http://localhost:5000';
+        document.addEventListener('DOMContentLoaded', () => {
+            const storedName = localStorage.getItem('bb_user_name');
+            const token = localStorage.getItem('bb_token');
+            const userProfile = {
+                name: storedName || "Saurav Sharma",
+                bloodType: "A+",
+                location: "New Delhi, India",
+                lastDonationDate: "June 20, 2025"
+            };
+
+            let lastNotifiedAt = null;
+            function showToast(msg) {
+                const t = document.createElement('div');
+                t.className = 'fixed bottom-6 right-6 bg-custom-red text-white px-4 py-3 rounded-lg shadow-lg z-50';
+                t.textContent = msg;
+                document.body.appendChild(t);
+                setTimeout(() => t.remove(), 4000);
+            }
+
+            async function fetchNotifications() {
+                const list = document.getElementById('notificationsList');
+                list.innerHTML = '<p class="text-center text-gray-500 py-8">Loading notifications...</p>';
+                try {
+                    const donorId = getDonorId();
+                    if (!donorId) {
+                        list.innerHTML = '<p class="text-center text-gray-500 py-8">Set your Donor ID in Donor Tools.</p>';
+                        return;
+                    }
+                    const res = await fetch(`${API_BASE}/api/donors/${donorId}/notifications`);
+                    if (!res.ok) throw new Error('Failed to load notifications');
+                    const data = await res.json();
+                    const items = (data.results || []).map((n, idx) => ({
+                        id: idx + 1,
+                        title: `${n.requester_name} needs ${n.blood_group || 'blood'}`,
+                        message: `${n.message}`,
+                        createdAt: n.requested_at,
+                        type: 'urgent'
+                    }));
+                    renderNotifications(items);
+                } catch (e) {
+                    list.innerHTML = '<p class="text-center text-gray-500 py-8">Unable to load notifications.</p>';
+                }
+            }
+
+            // Background poller for flash notifications
+            function getDonorId() {
+                const idStr = localStorage.getItem('bb_donor_id');
+                const id = idStr ? parseInt(idStr, 10) : NaN;
+                return Number.isFinite(id) && id > 0 ? id : null;
+            }
+
+            async function pollFlashNotifications() {
+                const donorId = getDonorId();
+                if (!donorId) return;
+                try {
+                    const res = await fetch(`${API_BASE}/api/donors/${donorId}/notifications`);
+                    if (!res.ok) return;
+                    const data = await res.json();
+                    const results = data.results || [];
+                    const latest = results[results.length - 1];
+                    if (latest && latest.requested_at !== lastNotifiedAt) {
+                        lastNotifiedAt = latest.requested_at;
+                        showToast(`${latest.requester_name} requested ${latest.blood_group || 'blood'}`);
+                    }
+                } catch (_) {}
+            }
+
+            setInterval(pollFlashNotifications, 7000);
+
+            function renderNotifications(items = []) {
+                const notificationsList = document.getElementById('notificationsList');
+                notificationsList.innerHTML = '';
+                
+                if (items.length === 0) {
+                    notificationsList.innerHTML = '<p class="text-center text-gray-500 py-8">No new notifications.</p>';
+                    return;
+                }
+                
+                items.forEach(notification => {
+                    const typeColors = {
+                        info: 'bg-blue-50 border-blue-200',
+                        success: 'bg-green-50 border-green-200',
+                        urgent: 'bg-red-50 border-red-200'
+                    };
+                    
+                    const notificationItem = document.createElement('div');
+                    notificationItem.className = `notification-item p-4 rounded-lg border ${typeColors[notification.type] || 'bg-gray-50 border-gray-200'}`;
+                    notificationItem.innerHTML = `
+                        <h4 class="text-base font-semibold text-gray-800 mb-1">${notification.title}</h4>
+                        <p class="text-sm text-gray-600 leading-relaxed mb-2">${notification.message}</p>
+                        <p class="text-xs text-gray-400">${new Date(notification.createdAt).toLocaleString()}</p>
+                    `;
+                    notificationsList.appendChild(notificationItem);
+                });
+            }
+
+            // Profile update functionality
+            let currentDonorProfile = null;
+
+            async function loadDonorProfile() {
+                try {
+                    // For now, we'll use mock data. In a real app, you'd fetch this from the API
+                    // const response = await fetch(`${API_BASE}/api/donors/${donorId}`, {
+                    //     headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+                    // });
+                    // currentDonorProfile = await response.json();
+                    
+                    // Mock donor profile data
+                    currentDonorProfile = {
+                        id: 1,
+                        full_name: userProfile.name,
+                        blood_type: userProfile.bloodType,
+                        phone: "9876543210",
+                        state: "Delhi",
+                        district: "New Delhi",
+                        city: "New Delhi",
+                        email: "user@example.com"
+                    };
+                    
+                    populateEditForm();
+                } catch (error) {
+                    console.error('Error loading donor profile:', error);
+                    alert('Failed to load profile data');
+                }
+            }
+
+            function populateEditForm() {
+                if (!currentDonorProfile) return;
+                
+                document.getElementById('editBloodType').value = currentDonorProfile.blood_type || '';
+                document.getElementById('editPhone').value = currentDonorProfile.phone || '';
+                document.getElementById('editState').value = currentDonorProfile.state || '';
+                document.getElementById('editDistrict').value = currentDonorProfile.district || '';
+                document.getElementById('editCity').value = currentDonorProfile.city || '';
+            }
+
+            async function updateDonorProfile(formData) {
+                try {
+                    const response = await fetch(`${API_BASE}/api/donors/${currentDonorProfile.id}/update`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            ...(token ? { 'Authorization': `Bearer ${token}` } : {})
+                        },
+                        body: JSON.stringify(formData)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error('Failed to update profile');
+                    }
+
+                    const result = await response.json();
+                    currentDonorProfile = { ...currentDonorProfile, ...result.donor };
+                    
+                    // Update the user profile display
+                    userProfile.bloodType = result.donor.blood_type;
+                    userProfile.location = `${result.donor.city}, ${result.donor.state}`;
+                    
+                    alert('Profile updated successfully!');
+                    switchToViewMode();
+                    renderProfile();
+                    
+                } catch (error) {
+                    console.error('Error updating profile:', error);
+                    alert('Failed to update profile. Please try again.');
+                }
+            }
+
+            function switchToEditMode() {
+                document.getElementById('profileViewMode').classList.add('hidden');
+                document.getElementById('profileEditMode').classList.remove('hidden');
+                loadDonorProfile();
+            }
+
+            function switchToViewMode() {
+                document.getElementById('profileEditMode').classList.add('hidden');
+                document.getElementById('profileViewMode').classList.remove('hidden');
+            }
+
+            function renderProfile() {
+                const profileDetails = document.getElementById('profileDetails');
+                profileDetails.innerHTML = `
+                    <div class="flex items-center justify-center">
+                        <div class="avatar-border">
+                            <div class="w-24 h-24 rounded-full bg-gradient-to-br from-custom-red to-pink-500 flex items-center justify-center text-white text-3xl font-bold shadow-lg">
+                                ${userProfile.name.split(' ').map(n => n[0]).join('')}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-center space-y-3">
+                        <h4 class="text-xl font-bold text-gray-800">${userProfile.name}</h4>
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-center space-x-2 text-gray-600">
+                                <svg class="h-5 w-5 text-custom-red" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
+                                </svg>
+                                <span class="text-sm">${userProfile.location}</span>
+                            </div>
+                            <div class="inline-flex items-center space-x-2 px-4 py-2 bg-red-50 rounded-lg">
+                                <svg class="h-5 w-5 text-custom-red" fill="currentColor" viewBox="0 0 24 24">
+                                    <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+                                </svg>
+                                <span class="text-sm font-semibold text-custom-red">Blood Type: ${userProfile.bloodType}</span>
+                            </div>
+                            <p class="text-sm text-gray-500">Last Donation: ${userProfile.lastDonationDate}</p>
+                        </div>
+                    </div>
+                    <div class="bg-gradient-to-br from-red-50 to-pink-50 p-4 rounded-xl text-center space-y-2">
+                        <p class="text-sm font-semibold text-gray-700">Next Donation Eligibility:</p>
+                        <p class="text-2xl font-bold text-custom-red countdown-pulse" id="countdownText">Calculating...</p>
+                    </div>
+                `;
+            }
+            
+            let countdownInterval;
+            function startCountdown() {
+                clearInterval(countdownInterval);
+                const lastDonation = new Date(userProfile.lastDonationDate);
+                const nextDonation = new Date(lastDonation);
+                nextDonation.setMonth(nextDonation.getMonth() + 3);
+
+                countdownInterval = setInterval(() => {
+                    const now = new Date().getTime();
+                    const distance = nextDonation.getTime() - now;
+
+                    const countdownText = document.getElementById('countdownText');
+                    if (!countdownText) return;
+
+                    if (distance < 0) {
+                        clearInterval(countdownInterval);
+                        countdownText.textContent = "You're eligible now!";
+                        countdownText.classList.remove('countdown-pulse');
+                        return;
+                    }
+
+                    const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                    const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                    const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+                    countdownText.textContent = `${days}d ${hours}h ${minutes}m ${seconds}s`;
+                }, 1000);
+            }
+
+            // Set user name and initials (from login if available)
+            document.getElementById("userName").textContent = userProfile.name;
+            const initials = userProfile.name.split(' ').map(n => n[0]).join('');
+            document.getElementById("userInitials").textContent = initials;
+
+            // Sign out button
+            document.getElementById("signOutButton").addEventListener("click", function(event) {
+                event.preventDefault();
+                localStorage.removeItem('bb_user_name');
+                window.location.href = "Home.html";
+            });
+
+            // Notifications modal
+            const notificationsCard = document.getElementById('notificationsCard');
+            const notificationsModal = document.getElementById('notificationsModal');
+            const closeModalButton = document.getElementById('closeModal');
+            
+            notificationsCard.addEventListener('click', (event) => {
+                event.preventDefault();
+                fetchNotifications();
+                notificationsModal.classList.remove('hidden');
+            });
+            
+            closeModalButton.addEventListener('click', () => {
+                notificationsModal.classList.add('hidden');
+            });
+            
+            notificationsModal.addEventListener('click', (event) => {
+                if (event.target === notificationsModal) {
+                    notificationsModal.classList.add('hidden');
+                }
+            });
+
+            // Profile modal
+            const profileCard = document.getElementById('profileCard');
+            const profileModal = document.getElementById('profileModal');
+            const closeProfileModalButton = document.getElementById('closeProfileModal');
+            
+            profileCard.addEventListener('click', (event) => {
+                event.preventDefault();
+                renderProfile();
+                startCountdown();
+                profileModal.classList.remove('hidden');
+            });
+            
+            closeProfileModalButton.addEventListener('click', () => {
+                profileModal.classList.add('hidden');
+                clearInterval(countdownInterval);
+                switchToViewMode(); // Reset to view mode when closing
+            });
+            
+            profileModal.addEventListener('click', (event) => {
+                if (event.target === profileModal) {
+                    profileModal.classList.add('hidden');
+                    clearInterval(countdownInterval);
+                    switchToViewMode(); // Reset to view mode when closing
+                }
+            });
+
+            // Profile update event listeners
+            document.getElementById('editProfileBtn').addEventListener('click', (event) => {
+                event.preventDefault();
+                switchToEditMode();
+            });
+
+            document.getElementById('cancelEditBtn').addEventListener('click', (event) => {
+                event.preventDefault();
+                switchToViewMode();
+            });
+
+            document.getElementById('profileUpdateForm').addEventListener('submit', async (event) => {
+                event.preventDefault();
+                
+                const formData = {
+                    blood_type: document.getElementById('editBloodType').value,
+                    phone: document.getElementById('editPhone').value,
+                    state: document.getElementById('editState').value,
+                    district: document.getElementById('editDistrict').value,
+                    city: document.getElementById('editCity').value
+                };
+
+                await updateDonorProfile(formData);
+            });
+
+            // Pre-registered donor linking: prompt once to link donor ID for live location
+            async function linkExistingDonor() {
+                if (localStorage.getItem('bb_donor_id')) return; // already linked
+                const phone = prompt('If you are an existing donor, enter your phone to link (or Cancel):');
+                if (!phone) return;
+                try {
+                    const res = await fetch(`${API_BASE}/api/donors/lookup?phone=${encodeURIComponent(phone)}`);
+                    const data = await res.json();
+                    if (!res.ok) {
+                        alert(data.error || 'Donor not found');
+                        return;
+                    }
+                    localStorage.setItem('bb_donor_id', String(data.id));
+                    alert('Donor profile linked. Your live location can be shared from the registration page.');
+                } catch (_) {
+                    // ignore
+                }
+            }
+
+            // Prompt after load (non-blocking)
+            setTimeout(linkExistingDonor, 500);
+
+            // Web Push registration
+            async function registerServiceWorker() {
+                if (!('serviceWorker' in navigator) || !('PushManager' in window)) return;
+                try {
+                    const reg = await navigator.serviceWorker.register('/sw.js');
+                    const donorId = getDonorId();
+                    if (!donorId) return;
+                    const vapidRes = await fetch(`${API_BASE}/api/push/vapid-public-key`);
+                    const vapidData = await vapidRes.json();
+                    if (!vapidRes.ok || !vapidData.publicKey) return;
+                    const key = urlBase64ToUint8Array(vapidData.publicKey);
+                    let sub = await reg.pushManager.getSubscription();
+                    if (!sub) {
+                        sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+                    }
+                    await fetch(`${API_BASE}/api/donors/${donorId}/push-subscribe`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(sub)
+                    });
+                } catch (_) {}
+            }
+
+            function urlBase64ToUint8Array(base64String) {
+                const padding = '='.repeat((4 - base64String.length % 4) % 4);
+                const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+                const rawData = window.atob(base64);
+                const outputArray = new Uint8Array(rawData.length);
+                for (let i = 0; i < rawData.length; ++i) {
+                    outputArray[i] = rawData.charCodeAt(i);
+                }
+                return outputArray;
+            }
+
+            registerServiceWorker();
+
+            // Auto-start live location sharing on dashboard when donorId is linked
+            let geoWatchId = null;
+            async function postLocation(donorId, coords) {
+                try {
+                    await fetch(`${API_BASE}/api/donors/${donorId}/location`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ lat: coords.latitude, lng: coords.longitude, accuracy: coords.accuracy })
+                    });
+                } catch (_) {}
+            }
+            async function startGeoWatchIfPossible() {
+                const donorId = getDonorId && getDonorId();
+                if (!donorId) return;
+                if (!('geolocation' in navigator)) return;
+                if (geoWatchId !== null) return;
+                try {
+                    // Some browsers require user interaction for permission; this will still prompt when needed
+                    geoWatchId = navigator.geolocation.watchPosition(
+                        async (pos) => { await postLocation(donorId, pos.coords); },
+                        () => {},
+                        { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 }
+                    );
+                } catch (_) {}
+            }
+            // Try on load and again after linking donor
+            startGeoWatchIfPossible();
+            setTimeout(startGeoWatchIfPossible, 1500);
+        });
+    </script>
+</body>
+</html>

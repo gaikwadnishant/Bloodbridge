@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find a Blood Donor - BloodBridge</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        const API_BASE = 'http://localhost:5000';
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'custom-red': '#C9184A',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8f9fa 0%, #fef5f8 50%, #f8f9fa 100%);
+            background-attachment: fixed;
+        }
+
+        /* Animated gradient background */
+        @keyframes gradientShift {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        .gradient-bg {
+            background: linear-gradient(-45deg, #fef5f8, #f8f9fa, #fff5f7, #f8f9fa);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+        }
+
+        /* Fade-in animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        .fade-in-delay {
+            animation: fadeIn 0.8s ease-out 0.3s forwards;
+            opacity: 0;
+        }
+
+        
+
+        /* Logo container hover */
+        .logo-container {
+            transition: transform 0.3s ease;
+        }
+
+        .logo-container:hover {
+            transform: scale(1.02);
+        }
+
+        /* Navigation link hover */
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: #C9184A;
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* Input field animations */
+        .input-field {
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(201, 24, 74, 0.15);
+            background-color: white;
+        }
+
+        /* Button animation */
+        .search-button {
+            background: linear-gradient(135deg, #C9184A 0%, #A01339 100%);
+            transition: all 0.3s ease;
+        }
+
+        .search-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(201, 24, 74, 0.3);
+        }
+
+        /* Floating particles */
+        .floating-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes particleFloat {
+            0%, 100% {
+                transform: translateY(0) translateX(0);
+                opacity: 0.2;
+            }
+            50% {
+                transform: translateY(-30px) translateX(15px);
+                opacity: 0.4;
+            }
+        }
+
+        .particle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: #C9184A;
+            border-radius: 50%;
+            opacity: 0.2;
+            animation: particleFloat 8s ease-in-out infinite;
+        }
+
+        .particle:nth-child(1) { left: 15%; top: 25%; animation-delay: 0s; }
+        .particle:nth-child(2) { left: 35%; top: 55%; animation-delay: 2s; }
+        .particle:nth-child(3) { left: 55%; top: 35%; animation-delay: 4s; }
+        .particle:nth-child(4) { left: 75%; top: 65%; animation-delay: 6s; }
+        .particle:nth-child(5) { left: 85%; top: 45%; animation-delay: 1s; }
+
+        /* Card gradient border */
+        .form-card {
+            position: relative;
+            background: white;
+        }
+
+        .form-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 1rem;
+            padding: 2px;
+            background: linear-gradient(135deg, rgba(201, 24, 74, 0.3), rgba(201, 24, 74, 0.1));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        /* Result card animation */
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .donor-card {
+            animation: slideUp 0.5s ease-out forwards;
+            transition: all 0.3s ease;
+        }
+
+        .donor-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(201, 24, 74, 0.15);
+        }
+
+        /* Loading spinner */
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .spinner {
+            animation: spin 1s linear infinite;
+        }
+    </style>
+</head>
+<body class="gradient-bg">
+
+    <!-- Floating particles background -->
+    <div class="floating-particles">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="w-full bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center space-x-3 logo-container">
+                <div class="h-11 w-11 bg-custom-red rounded-lg flex items-center justify-center shadow-sm">
+                    <svg class="h-6 w-6 text-white" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl font-semibold text-custom-red tracking-tight">BloodBridge</h1>
+                    <p class="text-xs text-gray-500 font-medium">Where strangers become friends</p>
+                </div>
+            </div>
+            <nav class="flex items-center space-x-6">
+                <a href="Home.html" class="nav-link text-gray-700 font-medium hover:text-custom-red px-3 py-2">Home</a>
+                <a href="dashboard.html" class="nav-link text-gray-700 font-medium hover:text-custom-red px-3 py-2">Dashboard</a>
+            </nav>
+        </div>
+        
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-6xl mx-auto p-6 relative z-10">
+        <!-- Page Header -->
+        <div class="text-center mb-8 fade-in">
+            <h1 class="text-4xl md:text-5xl font-bold text-custom-red mb-3">Find a Blood Donor</h1>
+            <p class="text-gray-600 text-lg max-w-2xl mx-auto">
+                Connect with verified donors in your area. Every search brings hope closer.
+            </p>
+        </div>
+
+        <!-- Search Form -->
+        <div class="form-card bg-white rounded-2xl shadow-lg p-8 mb-8 fade-in-delay">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+                <svg class="h-6 w-6 text-custom-red mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                Search Criteria
+            </h2>
+
+            <form id="search-form" class="space-y-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Blood Group -->
+                    <div>
+                        <label for="blood-group" class="block text-sm font-medium text-gray-700 mb-2">Blood Group *</label>
+                        <select id="blood-group" required
+                            class="input-field w-full px-4 py-3 border border-gray-200 rounded-lg bg-gray-50 focus:outline-none focus:ring-2 focus:ring-custom-red focus:border-transparent">
+                            <option value="">Select Blood Group</option>
+                            <option value="A+">A+ (A Positive)</option>
+                            <option value="A-">A- (A Negative)</option>
+                            <option value="B+">B+ (B Positive)</option>
+                            <option value="B-">B- (B Negative)</option>
+                            <option value="AB+">AB+ (AB Positive)</option>
+                            <option value="AB-">AB- (AB Negative)</option>
+                            <option value="O+">O+ (O Positive)</option>
+                            <option value="O-">O- (O Negative)</option>
+                        </select>
+                    </div>
+
+                    <!-- State -->
+                    <div>
+                        <label for="state" class="block text-sm font-medium text-gray-700 mb-2">State *</label>
+                        <select id="state" required
+                            class="input-field w-full px-4 py-3 border border-gray-200 rounded-lg bg-gray-50 focus:outline-none focus:ring-2 focus:ring-custom-red focus:border-transparent">
+                            <option value="">Select State</option>
+                            <option value="Maharashtra">Maharashtra</option>
+                            <option value="Karnataka">Karnataka</option>
+                            <option value="Tamil Nadu">Tamil Nadu</option>
+                            <option value="Delhi">Delhi</option>
+                            <option value="Gujarat">Gujarat</option>
+                        </select>
+                    </div>
+
+                    <!-- District -->
+                    <div>
+                        <label for="district" class="block text-sm font-medium text-gray-700 mb-2">District</label>
+                        <select id="district"
+                            class="input-field w-full px-4 py-3 border border-gray-200 rounded-lg bg-gray-50 focus:outline-none focus:ring-2 focus:ring-custom-red focus:border-transparent">
+                            <option value="">Select District</option>
+                        </select>
+                    </div>
+
+                    <!-- City -->
+                    <div>
+                        <label for="city" class="block text-sm font-medium text-gray-700 mb-2">City</label>
+                        <select id="city"
+                            class="input-field w-full px-4 py-3 border border-gray-200 rounded-lg bg-gray-50 focus:outline-none focus:ring-2 focus:ring-custom-red focus:border-transparent">
+                            <option value="">Select City</option>
+                        </select>
+                    </div>
+
+                    
+                </div>
+
+                <!-- Search Button -->
+                <div class="flex justify-center pt-4">
+                    <button type="submit" class="search-button px-12 py-4 text-white font-semibold rounded-lg shadow-lg">
+                        <span class="flex items-center">
+                            <svg class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                            Find Donors
+                        </span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Results Section -->
+        <div id="results" class="hidden">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-gray-800 flex items-center">
+                    <svg class="h-6 w-6 text-custom-red mr-2" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                    </svg>
+                    Available Donors
+                </h2>
+                <p id="results-count" class="text-gray-600 mt-1"></p>
+            </div>
+
+            <div id="donor-list" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Donor cards will be inserted here -->
+            </div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loading" class="hidden text-center py-12">
+            <div class="spinner inline-block h-12 w-12 border-4 border-custom-red border-t-transparent rounded-full"></div>
+            <p class="text-gray-600 mt-4">Searching for donors...</p>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full bg-white border-t border-gray-200 mt-12 relative z-10">
+        <div class="max-w-7xl mx-auto px-6 py-8 text-center">
+            <p class="text-sm font-semibold text-gray-700 mb-1">Official Rights</p>
+            <p class="text-xs text-gray-500">Copyright © 2023 - 2025. All Rights Reserved. Site Designed & Maintained By BloodBridge.com</p>
+        </div>
+    </footer>
+
+    <script>
+        const indianDistricts = {
+            "Maharashtra": ["Mumbai City", "Mumbai Suburban", "Pune", "Nagpur", "Nashik", "Thane"],
+            "Karnataka": ["Bengaluru Urban", "Mysuru", "Mangaluru", "Hubli", "Belgaum"],
+            "Tamil Nadu": ["Chennai", "Coimbatore", "Madurai", "Salem", "Tiruchirappalli"],
+            "Delhi": ["New Delhi", "North Delhi", "South Delhi", "East Delhi", "West Delhi"],
+            "Gujarat": ["Ahmedabad", "Surat", "Vadodara", "Rajkot", "Bhavnagar"]
+        };
+
+        const indianCities = {
+            "Pune": ["Pune City", "Pimpri-Chinchwad", "Shirur"],
+            "Mumbai City": ["Mumbai"],
+            "Bengaluru Urban": ["Bengaluru"],
+            "Chennai": ["Chennai City", "Tambaram"],
+            "Ahmedabad": ["Ahmedabad City"]
+        };
+
+        
+
+        const stateSelect = document.getElementById('state');
+        const districtSelect = document.getElementById('district');
+        const citySelect = document.getElementById('city');
+        
+
+        stateSelect.addEventListener('change', function() {
+            const selectedState = this.value;
+            districtSelect.innerHTML = '<option value="">Select District</option>';
+            citySelect.innerHTML = '<option value="">Select City</option>';
+            
+
+            if (selectedState && indianDistricts[selectedState]) {
+                indianDistricts[selectedState].forEach(district => {
+                    const option = document.createElement('option');
+                    option.value = district;
+                    option.textContent = district;
+                    districtSelect.appendChild(option);
+                });
+            }
+        });
+
+        districtSelect.addEventListener('change', function() {
+            const selectedDistrict = this.value;
+            citySelect.innerHTML = '<option value="">Select City</option>';
+            
+
+            if (selectedDistrict && indianCities[selectedDistrict]) {
+                indianCities[selectedDistrict].forEach(city => {
+                    const option = document.createElement('option');
+                    option.value = city;
+                    option.textContent = city;
+                    citySelect.appendChild(option);
+                });
+            }
+        });
+
+        
+
+        document.getElementById('search-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const bloodGroup = document.getElementById('blood-group').value;
+            const state = document.getElementById('state').value;
+            const district = document.getElementById('district').value;
+            const city = document.getElementById('city').value;
+
+            if (!bloodGroup || !state) {
+                alert('Please select blood group and state');
+                return;
+            }
+
+            document.getElementById('results').classList.add('hidden');
+            document.getElementById('loading').classList.remove('hidden');
+
+            try {
+                const token = localStorage.getItem('bb_token');
+                const url = new URL(`${API_BASE}/api/donors/search`);
+                url.searchParams.set('blood_group', bloodGroup);
+                url.searchParams.set('state', state);
+                if (district) url.searchParams.set('district', district);
+                if (city) url.searchParams.set('city', city);
+
+                const res = await fetch(url, {
+                    headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+                });
+                const data = await res.json();
+                document.getElementById('loading').classList.add('hidden');
+                const results = data.donors || data.results || [];
+                renderResults(results, bloodGroup, state, district, city);
+            } catch (err) {
+                document.getElementById('loading').classList.add('hidden');
+                alert('Network error while searching. Please try again');
+            }
+        });
+
+        function renderResults(results, bloodGroup, state, district, city) {
+            const location = [city, district, state].filter(Boolean).join(', ');
+            const donorList = document.getElementById('donor-list');
+            donorList.innerHTML = '';
+
+            document.getElementById('results-count').textContent = `Found ${results.length} donors in ${location || state}`;
+
+            results.forEach((donor, index) => {
+                const card = document.createElement('div');
+                card.className = 'donor-card bg-white p-6 rounded-xl shadow-md border-l-4 border-custom-red';
+                card.style.animationDelay = `${index * 0.05}s`;
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-3">
+                        <div>
+                            <h3 class="text-lg font-bold text-gray-800">${donor.name}</h3>
+                            <p class="text-sm text-gray-600">Blood Type: <span class="font-semibold text-custom-red">${donor.blood}</span></p>
+                        </div>
+                        <span class="px-3 py-1 bg-green-100 text-green-800 text-xs font-semibold rounded-full">Available</span>
+                    </div>
+                    <p class="text-sm text-gray-600 mb-3">📍 ${[donor.city, donor.district, donor.state].filter(Boolean).join(', ')}</p>
+                    <p class="text-xs text-gray-500 mb-2">Phone: ${donor.phone}</p>
+                    <p class="text-xs text-gray-500 mb-4">Email: ${donor.email}</p>
+                    <a href="tel:${donor.phone}" class="w-full inline-block text-center bg-custom-red text-white font-semibold py-2 rounded-lg hover:bg-opacity-90 transition-all">
+                        Contact Donor
+                    </a>
+                `;
+                donorList.appendChild(card);
+                // Inject live location row below the static location
+                try {
+                    const staticLoc = card.querySelector('p.text-sm.text-gray-600');
+                    const live = document.createElement('p');
+                    live.id = `live-${donor.id}`;
+                    live.className = 'text-xs text-gray-500 mt-1';
+                    live.innerHTML = 'Live location: <span class="italic">loading…</span>';
+                    if (staticLoc && staticLoc.parentNode) {
+                        staticLoc.parentNode.insertBefore(live, staticLoc.nextSibling);
+                    } else {
+                        card.appendChild(live);
+                    }
+                } catch (_) {}
+
+                // Add a notify button under the call link
+                const notifyBtn = document.createElement('button');
+                notifyBtn.textContent = 'Notify Donor';
+                notifyBtn.setAttribute('data-donor-id', donor.id);
+                notifyBtn.setAttribute('data-donor-name', donor.name);
+                notifyBtn.className = 'mt-3 w-full inline-block text-center bg-white border border-custom-red text-custom-red font-semibold py-2 rounded-lg hover:bg-red-50 transition-all';
+                card.appendChild(notifyBtn);
+
+                // Wire click handler
+                notifyBtn.addEventListener('click', () => openContactPrompt(donor.id, donor.name, bloodGroup));
+
+                // Start live location polling
+                pollLiveLocation(donor.id);
+            });
+
+            document.getElementById('results').classList.remove('hidden');
+        }
+
+        async function pollLiveLocation(donorId) {
+            const el = document.getElementById(`live-${donorId}`);
+            if (!el) return;
+            let hasShownLink = false;
+            // Always show default Maps link immediately
+            try {
+                const cfg = await fetch(`${API_BASE}/api/config/default-location`).then(r => r.json());
+                const gmapDefault = `https://www.google.com/maps?q=${cfg.lat},${cfg.lng}`;
+                el.innerHTML = `Live location: <a href="${gmapDefault}" target="_blank" class="text-custom-red underline">Open in Maps</a> <span class="text-gray-400">(default)</span>`;
+            } catch (_) {
+                // ignore
+            }
+            const updateOnce = async () => {
+                try {
+                    const res = await fetch(`${API_BASE}/api/donors/${donorId}/location`);
+                    if (res.ok) {
+                        const data = await res.json();
+                        const loc = data.location;
+                        const gmap = `https://www.google.com/maps?q=${loc.lat},${loc.lng}`;
+                        el.innerHTML = `Live location: <a href="${gmap}" target="_blank" class="text-custom-red underline">Open in Maps</a> <span class="text-gray-400">(updated ${new Date(loc.updated_at).toLocaleTimeString()})</span>`;
+                        hasShownLink = true;
+                    }
+                } catch (e) {
+                    // keep default link
+                }
+            };
+            await updateOnce();
+            setInterval(updateOnce, 5000);
+        }
+
+        function openContactPrompt(donorId, donorName, bloodGroup) {
+            const requesterName = prompt(`Enter your name to notify ${donorName}`);
+            if (!requesterName) return;
+            const message = prompt('Optional message for the donor', 'Requester needs blood');
+            const requesterUserId = parseInt(localStorage.getItem('bb_user_id') || '0', 10) || undefined;
+            sendContactNotification(donorId, { requester_name: requesterName, requester_user_id: requesterUserId, blood_group: bloodGroup, message });
+        }
+
+        async function sendContactNotification(donorId, payload) {
+            try {
+                const res = await fetch(`${API_BASE}/api/donors/${donorId}/notify`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Failed');
+                alert('Notification sent to donor. They will reach out shortly.');
+            } catch (e) {
+                alert('Failed to notify donor. Please try calling instead.');
+            }
+        }
+    </script>
+</body>
+</html>

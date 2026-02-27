@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BloodBridge.com - Where Strangers Become Friends</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        const API_BASE = 'http://localhost:5000';
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'custom-red': '#C9184A',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f9fa;
+        }
+
+        /* Subtle fade-in animation */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        .fade-in-delay-1 {
+            animation: fadeIn 0.8s ease-out 0.2s forwards;
+            opacity: 0;
+        }
+
+        .fade-in-delay-2 {
+            animation: fadeIn 0.8s ease-out 0.4s forwards;
+            opacity: 0;
+        }
+
+        /* Professional button hover */
+        .sign-in-button {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .sign-in-button:hover {
+            background-color: #A01339;
+            box-shadow: 0 8px 16px rgba(201, 24, 74, 0.25);
+            transform: translateY(-1px);
+        }
+
+        .sign-in-button:active {
+            transform: translateY(0);
+            box-shadow: 0 4px 8px rgba(201, 24, 74, 0.2);
+        }
+
+        /* Smooth card hover effect */
+        .info-card {
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+
+        .info-card:hover {
+            border-color: rgba(201, 24, 74, 0.1);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
+            transform: translateY(-4px);
+        }
+
+        /* Icon subtle pulse */
+        @keyframes subtlePulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .icon-pulse:hover {
+            animation: subtlePulse 1.5s ease-in-out infinite;
+        }
+
+        /* Navigation link hover effect */
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: #C9184A;
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* Input focus effect */
+        .form-input {
+            transition: all 0.3s ease;
+        }
+
+        .form-input:focus {
+            box-shadow: 0 0 0 3px rgba(201, 24, 74, 0.1);
+        }
+
+        
+
+        /* Smooth section transitions */
+        section {
+            opacity: 0;
+            animation: fadeIn 0.6s ease-out forwards;
+        }
+
+        section:nth-child(1) { animation-delay: 0s; }
+        section:nth-child(2) { animation-delay: 0.1s; }
+        section:nth-child(3) { animation-delay: 0.2s; }
+
+        /* Professional stat counter */
+        .stat-number {
+            font-weight: 700;
+            background: linear-gradient(135deg, #C9184A 0%, #A01339 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Subtle background pattern */
+        .pattern-bg {
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(201, 24, 74, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(201, 24, 74, 0.03) 0%, transparent 50%);
+        }
+
+        /* Professional form card */
+        .form-card {
+            backdrop-filter: blur(10px);
+            background-color: rgba(255, 255, 255, 0.98);
+            transition: box-shadow 0.3s ease;
+        }
+
+        .form-card:hover {
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        /* List item animation */
+        .list-item {
+            position: relative;
+            padding-left: 1.5rem;
+        }
+
+        .list-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0.6rem;
+            width: 6px;
+            height: 6px;
+            background-color: #C9184A;
+            border-radius: 50%;
+        }
+
+        /* Smooth scroll behavior */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Professional header shadow */
+        header {
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Logo container hover */
+        .logo-container {
+            transition: transform 0.3s ease;
+        }
+
+        .logo-container:hover {
+            transform: scale(1.02);
+        }
+    </style>
+</head>
+<body class="antialiased text-gray-800">
+
+    <!-- Header Section -->
+    <header class="w-full bg-white sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center space-x-3 logo-container">
+                <div class="h-11 w-11 bg-custom-red rounded-lg flex items-center justify-center shadow-sm">
+                    <svg class="h-6 w-6 text-white" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl font-semibold text-custom-red tracking-tight">BloodBridge</h1>
+                    <p class="text-xs text-gray-500 font-medium">Where strangers become friends</p>
+                </div>
+            </div>
+            <nav class="flex items-center space-x-6">
+                
+                <a href="About us.html" class="nav-link text-gray-700 font-medium hover:text-custom-red transition-colors px-3 py-2">About Us</a>
+                <a href="contact.html" class="nav-link text-gray-700 font-medium hover:text-custom-red transition-colors px-3 py-2">Contact</a>
+            </nav>
+        </div>
+        
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Hero and Sign-up Section -->
+        <section class="pattern-bg py-16 md:py-24">
+            <div class="max-w-7xl mx-auto px-6 flex flex-col lg:flex-row items-center justify-between gap-16">
+                <!-- Left-side Hero Content -->
+                <div class="text-center lg:text-left lg:w-1/2 fade-in">
+                    <h2 class="text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-6 leading-tight">
+                        Donate Blood,<br>
+                        <span class="text-custom-red">Save a Life</span>
+                    </h2>
+                    <p class="text-lg md:text-xl text-gray-600 max-w-2xl mx-auto lg:mx-0 mb-8 leading-relaxed">
+                        Every second counts. Your donation can be the difference between life and death. Join our community of heroes and make a lasting impact today.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start fade-in-delay-1">
+                        <a href="#how-it-works" class="px-6 py-3 bg-custom-red text-white font-semibold rounded-lg shadow-md hover:bg-opacity-90 transition-all hover:shadow-lg">
+                            Learn More
+                        </a>
+                        <a href="#stats" class="px-6 py-3 bg-white text-custom-red font-semibold rounded-lg shadow-md hover:shadow-lg transition-all border border-gray-200">
+                            View Impact
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Right-side Sign-up Form -->
+                <div class="lg:w-1/2 w-full max-w-md fade-in-delay-2">
+                    <div class="form-card p-8 rounded-2xl shadow-xl">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-2 text-center">Welcome Back</h3>
+                        <p class="text-sm text-gray-500 text-center mb-6">Sign in to access your account</p>
+                        <form id="userLoginForm" action="#" method="post" class="space-y-5">
+                            <div>
+                                <label for="username" class="block text-sm font-medium text-gray-700 mb-2">Username</label>
+                                <input type="text" id="username" name="username" placeholder="Enter your username" class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-custom-red focus:border-transparent">
+                            </div>
+                            <div>
+                                <label for="password" class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                                <input type="password" id="password" name="password" placeholder="Enter your password" class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-custom-red focus:border-transparent">
+                            </div>
+                            <button type="submit" class="sign-in-button w-full bg-custom-red text-white font-semibold py-3 rounded-lg shadow-md">
+                                Sign In
+                            </button>
+                        </form>
+                        <div class="text-center text-sm text-gray-500 my-4">or</div>
+                        <form id="adminLoginForm" action="#" method="post" class="space-y-4">
+                            <div class="grid grid-cols-2 gap-3">
+                                <input type="email" id="adminEmail" name="email" placeholder="Admin email" class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-custom-red focus:border-transparent">
+                                <input type="password" id="adminPassword" name="password" placeholder="Admin password" class="form-input w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-custom-red focus:border-transparent">
+                            </div>
+                            <button type="submit" class="w-full bg-gray-800 text-white font-semibold py-3 rounded-lg shadow-md hover:bg-black">
+                                Admin Sign In
+                            </button>
+                        </form>
+                        <p class="mt-6 text-sm text-gray-600 text-center">
+                            Don't have an account? 
+                            <a href="Registration.html" class="text-custom-red font-semibold hover:underline transition-all">Create Account</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stats Section -->
+        <section id="stats" class="py-16 md:py-20 bg-white">
+            <div class="max-w-7xl mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h3 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Why Your Donation Matters</h3>
+                    <p class="text-lg text-gray-600 max-w-2xl mx-auto">Every donation creates a ripple effect of hope and healing</p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Stat Card 1 -->
+                    <div class="info-card bg-white p-8 rounded-xl shadow-md text-center">
+                        <div class="text-custom-red mb-5 icon-pulse inline-block">
+                            <svg class="h-14 w-14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                            </svg>
+                        </div>
+                        <h4 class="text-3xl font-bold mb-3 stat-number">1 Donation</h4>
+                        <p class="text-gray-600 leading-relaxed">Can save up to 3 lives. Your single act of kindness creates a lasting impact.</p>
+                    </div>
+                    <!-- Stat Card 2 -->
+                    <div class="info-card bg-white p-8 rounded-xl shadow-md text-center">
+                        <div class="text-custom-red mb-5 icon-pulse inline-block">
+                            <svg class="h-14 w-14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                            </svg>
+                        </div>
+                        <h4 class="text-3xl font-bold mb-3 stat-number">4.5 Million</h4>
+                        <p class="text-gray-600 leading-relaxed">Blood transfusions happen in India annually. The need is constant and critical.</p>
+                    </div>
+                    <!-- Stat Card 3 -->
+                    <div class="info-card bg-white p-8 rounded-xl shadow-md text-center">
+                        <div class="text-custom-red mb-5 icon-pulse inline-block">
+                            <svg class="h-14 w-14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                        <h4 class="text-3xl font-bold mb-3 stat-number">Every 2 Seconds</h4>
+                        <p class="text-gray-600 leading-relaxed">Someone needs blood. Your timely donation is crucial for emergencies.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- How It Works Section -->
+        <section id="how-it-works" class="pattern-bg py-16 md:py-20">
+            <div class="max-w-7xl mx-auto px-6">
+                <div class="text-center mb-12">
+                    <h3 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">How It Works</h3>
+                    <p class="text-lg text-gray-600 max-w-2xl mx-auto">A simple, streamlined process designed to save lives</p>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Donor Process -->
+                    <div class="info-card bg-white p-8 rounded-2xl shadow-md">
+                        <h4 class="text-2xl font-bold text-custom-red mb-6">For Donors</h4>
+                        <div class="space-y-5">
+                            <div class="list-item">
+                                <h5 class="font-semibold text-gray-900 mb-1">Sign Up</h5>
+                                <p class="text-gray-600">Create your profile and add your blood group information.</p>
+                            </div>
+                            <div class="list-item">
+                                <h5 class="font-semibold text-gray-900 mb-1">Get Notified</h5>
+                                <p class="text-gray-600">Receive alerts when a patient with your blood type needs help nearby.</p>
+                            </div>
+                            <div class="list-item">
+                                <h5 class="font-semibold text-gray-900 mb-1">Donate</h5>
+                                <p class="text-gray-600">Visit the nearest blood bank or donation camp at your convenience.</p>
+                            </div>
+                            <div class="list-item">
+                                <h5 class="font-semibold text-gray-900 mb-1">Save a Life</h5>
+                                <p class="text-gray-600">Your donation becomes a lifeline for someone in critical need.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Recipient Process -->
+                    <div class="info-card bg-white p-8 rounded-2xl shadow-md">
+                        <h4 class="text-2xl font-bold text-custom-red mb-6">For Patients</h4>
+                        <div class="space-y-5">
+                            <div class="list-item">
+                                <h5 class="font-semibold text-gray-900 mb-1">Request Blood</h5>
+                                <p class="text-gray-600">Submit a request with blood group, hospital details, and contact information.</p>
+                            </div>
+                            <div class="list-item">
+                                <h5 class="font-semibold text-gray-900 mb-1">Get Connected</h5>
+                                <p class="text-gray-600">Our system instantly notifies registered donors in your area.</p>
+                            </div>
+                            <div class="list-item">
+                                <h5 class="font-semibold text-gray-900 mb-1">Receive Help</h5>
+                                <p class="text-gray-600">A suitable donor contacts you to arrange the donation process.</p>
+                            </div>
+                            <div class="list-item">
+                                <h5 class="font-semibold text-gray-900 mb-1">Express Gratitude</h5>
+                                <p class="text-gray-600">Thank the donor who made a difference in your time of need.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer Section -->
+    <footer class="w-full bg-white border-t border-gray-200">
+        <div class="max-w-7xl mx-auto px-6 py-8 text-center">
+            <p class="text-sm font-semibold text-gray-700 mb-1">Official Rights</p>
+            <p class="text-xs text-gray-500">Copyright © 2023 - 2025. All Rights Reserved. Site Designed & Maintained By BloodBridge.com</p>
+        </div>
+    </footer>
+
+    <script>
+        (function() {
+            const userForm = document.getElementById('userLoginForm');
+            if (userForm) userForm.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                const username = document.getElementById('username').value.trim();
+                const password = document.getElementById('password').value.trim();
+                try {
+                    const res = await fetch(`${API_BASE}/api/auth/login`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ username, password })
+                    });
+                    const data = await res.json();
+                    if (!res.ok) {
+                        alert(data.error || 'Login failed');
+                        return;
+                    }
+                    // Save auth token and minimal session info
+                    if (data.token) localStorage.setItem('bb_token', data.token);
+                    localStorage.setItem('bb_user_name', data.user?.name || username);
+                    window.location.href = 'dashboard.html';
+                } catch (err) {
+                    alert('Network error. Please try again');
+                }
+            });
+
+            const adminForm = document.getElementById('adminLoginForm');
+            if (adminForm) adminForm.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                const email = document.getElementById('adminEmail').value.trim();
+                const password = document.getElementById('adminPassword').value.trim();
+                try {
+                    const res = await fetch(`${API_BASE}/api/admin/login`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ email: email, password })
+                    });
+                    const data = await res.json();
+                    if (!res.ok) {
+                        alert(data.error || 'Admin login failed');
+                        return;
+                    }
+                    if (data.token) localStorage.setItem('bb_token', data.token);
+                    localStorage.setItem('bb_admin_name', data.admin?.name || 'Admin');
+                    window.location.href = 'admin panel.html';
+                } catch (err) {
+                    alert('Network error. Please try again');
+                }
+            });
+        })();
+    </script>
+
+</body>
+</html>

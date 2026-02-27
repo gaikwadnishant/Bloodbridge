@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blood Donor Registration - BloodBridge</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        const API_BASE = 'http://localhost:5000';
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'custom-red': '#C9184A',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8f9fa 0%, #fef5f8 50%, #f8f9fa 100%);
+            background-attachment: fixed;
+        }
+
+        /* Animated gradient background */
+        @keyframes gradientShift {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        .gradient-bg {
+            background: linear-gradient(-45deg, #fef5f8, #f8f9fa, #fff5f7, #f8f9fa);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+        }
+
+        /* Fade-in animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        .fade-in-delay {
+            animation: fadeIn 0.8s ease-out 0.3s forwards;
+            opacity: 0;
+        }
+
+        
+
+        /* Logo container hover */
+        .logo-container {
+            transition: transform 0.3s ease;
+        }
+
+        .logo-container:hover {
+            transform: scale(1.02);
+        }
+
+        /* Navigation link hover */
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: #C9184A;
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* Input field animations */
+        .input-field {
+            transition: all 0.3s ease;
+        }
+
+        .input-field:focus {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(201, 24, 74, 0.15);
+            background-color: white;
+        }
+
+        /* Button animation */
+        .register-button {
+            background: linear-gradient(135deg, #C9184A 0%, #A01339 100%);
+            transition: all 0.3s ease;
+        }
+
+        .register-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(201, 24, 74, 0.3);
+        }
+
+        /* Floating particles */
+        .floating-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes particleFloat {
+            0%, 100% {
+                transform: translateY(0) translateX(0);
+                opacity: 0.2;
+            }
+            50% {
+                transform: translateY(-30px) translateX(15px);
+                opacity: 0.4;
+            }
+        }
+
+        .particle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: #C9184A;
+            border-radius: 50%;
+            opacity: 0.2;
+            animation: particleFloat 8s ease-in-out infinite;
+        }
+
+        .particle:nth-child(1) { left: 15%; top: 25%; animation-delay: 0s; }
+        .particle:nth-child(2) { left: 35%; top: 55%; animation-delay: 2s; }
+        .particle:nth-child(3) { left: 55%; top: 35%; animation-delay: 4s; }
+        .particle:nth-child(4) { left: 75%; top: 65%; animation-delay: 6s; }
+        .particle:nth-child(5) { left: 85%; top: 45%; animation-delay: 1s; }
+
+        /* Form card gradient border */
+        .form-card {
+            position: relative;
+            background: white;
+        }
+
+        .form-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 1rem;
+            padding: 3px;
+            background: linear-gradient(135deg, #C9184A, #FF6B9D);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        /* Section divider */
+        .section-divider {
+            position: relative;
+            padding-left: 16px;
+        }
+
+        .section-divider::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(to bottom, #C9184A, #FF6B9D);
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body class="gradient-bg flex flex-col min-h-screen">
+
+    <!-- Floating particles background -->
+    <div class="floating-particles">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="w-full bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center space-x-3 logo-container">
+                <div class="h-11 w-11 bg-custom-red rounded-lg flex items-center justify-center shadow-sm">
+                    <svg class="h-6 w-6 text-white" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl font-semibold text-custom-red tracking-tight">BloodBridge</h1>
+                    <p class="text-xs text-gray-500 font-medium">Where strangers become friends</p>
+                </div>
+            </div>
+            <nav class="flex items-center space-x-6">
+                <a href="Home.html" class="nav-link text-gray-700 font-medium hover:text-custom-red px-3 py-2">Home</a>
+                <a href="dashboard.html" class="nav-link text-gray-700 font-medium hover:text-custom-red px-3 py-2">Dashboard</a>
+            </nav>
+        </div>
+        
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow container mx-auto p-6 flex items-center justify-center relative z-10">
+        <div class="form-card bg-white rounded-2xl shadow-2xl p-8 md:p-12 w-full max-w-4xl fade-in">
+            <!-- Header -->
+            <div class="text-center mb-8">
+                <h2 class="text-3xl md:text-4xl font-bold text-custom-red mb-3">Become a Blood Donor</h2>
+                <p class="text-gray-600">Join our community of life-savers. Your donation can save up to 3 lives.</p>
+            </div>
+
+            <!-- Status Message -->
+            <div id="status-message" class="hidden p-4 rounded-lg mb-6 font-medium text-center" role="alert"></div>
+
+            <!-- Registration Form -->
+            <form id="registration-form" class="space-y-8 fade-in-delay">
+                <!-- Personal Details -->
+                <div>
+                    <h3 class="section-divider text-xl md:text-2xl font-bold text-gray-800 mb-6">Personal Details</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="full-name" class="block text-sm font-medium text-gray-700 mb-2">Full Name *</label>
+                            <input type="text" id="full-name" name="full-name" required
+                                class="input-field w-full px-4 py-3 border border-gray-200 rounded-lg bg-gray-50 focus:outline-none focus:ring-2 focus:ring-custom-red focus:border-transparent">
+                        </div>
+                        <div>
+                            <label for="email" class="block text-sm font-medium text-gray-700 mb-2">Email Address *</label>
+                            <input type="email" id="email" name="email" required
+                                class="input-field w-full px-4 py-3 border border-gray-200 rounded-lg bg-gray-50 focus:outline-none focus:ring-2 focus:ring-custom-red focus:border-transparent">
+                        </div>
+                        <div>
+                            <label for="phone" class="block text-sm font-medium text-gray-700 mb-2">Phone Number *</label>
+                            <input type="tel" id="phone" name="phone" required
+                                class="input-field w-full px-4 py-3 border border-gray-200 rounded-lg bg-gray-50 focus:outline-none focus:ring-2 focus:ring-custom-red focus:border-transparent">
+                        </div>
+                        <div>
+                            <label for="dob" class="block text-sm font-medium text-gray-700 mb-2">Date of Birth *</label>
+                            <input type="date" id="dob" name="dob" required
+                                class="input-field w-full px-4 py-3 border border-gray-200 rounded-lg bg-gray-50 focus:outline-none focus:ring-2 focus:ring-custom-red focus:border-transparent">
+                        </div>
+                        <div>
+                            <label for="age" class="block text-sm font-medium text-gray-700 mb-2">Age *</label>
+                            <input type="number" id="age" name="age" min="18" max="65" required
+                                class="input-field w-full px-4 py-3 border border-gray-200 rounded-lg bg-gray-50 focus:outline-none focus:ring-2 focus:ring-custom-red focus:border-transparent">
+                        </div>
+                        <div>
+                            <label for="blood-type" class="block text-sm font-medium text-gray-700 mb-2">Blood Type *</label>
+                            <select id="blood-type" name="blood-type" required
+                                class="input-field w-full px-4 py-3 border border-gray-200 rounded-lg bg-gray-50 focus:outline-none focus:ring-2 focus:ring-custom-red focus:border-transparent">
+                                <option value="">Select Blood Type</option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Gender -->
+                    <div class="mt-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-3">Gender *</label>
+                        <div class="flex gap-6">
+                            <label class="flex items-center cursor-pointer">
+                                <input type="radio" name="gender" value="male" required class="w-4 h-4 text-custom-red focus:ring-custom-red border-gray-300">
+                                <span class="ml-2 text-gray-700">Male</span>
+                            </label>
+                            <label class="flex items-center cursor-pointer">
+                                <input type="radio" name="gender" value="female" required class="w-4 h-4 text-custom-red focus:ring-custom-red border-gray-300">
+                                <span class="ml-2 text-gray-700">Female</span>
+                            </label>
+                            <label class="flex items-center cursor-pointer">
+                                <input type="radio" name="gender" value="other" required class="w-4 h-4 text-custom-red focus:ring-custom-red border-gray-300">
+                                <span class="ml-2 text-gray-700">Other</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Address -->
+                <div>
+                    <h3 class="section-divider text-xl md:text-2xl font-bold text-gray-800 mb-6">Address</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div>
+                            <label for="state" class="block text-sm font-medium text-gray-700 mb-2">State *</label>
+                            <select id="state" name="state" required
+                                class="input-field w-full px-4 py-3 border border-gray-200 rounded-lg bg-gray-50 focus:outline-none focus:ring-2 focus:ring-custom-red focus:border-transparent">
+                                <option value="">Select State</option>
+                                <option value="Maharashtra">Maharashtra</option>
+                                <option value="Karnataka">Karnataka</option>
+                                <option value="Tamil Nadu">Tamil Nadu</option>
+                                <option value="Gujarat">Gujarat</option>
+                                <option value="Rajasthan">Rajasthan</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="district" class="block text-sm font-medium text-gray-700 mb-2">District *</label>
+                            <select id="district" name="district" required
+                                class="input-field w-full px-4 py-3 border border-gray-200 rounded-lg bg-gray-50 focus:outline-none focus:ring-2 focus:ring-custom-red focus:border-transparent">
+                                <option value="">Select District</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="city" class="block text-sm font-medium text-gray-700 mb-2">City *</label>
+                            <select id="city" name="city" required
+                                class="input-field w-full px-4 py-3 border border-gray-200 rounded-lg bg-gray-50 focus:outline-none focus:ring-2 focus:ring-custom-red focus:border-transparent">
+                                <option value="">Select City</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Document Upload -->
+                <div>
+                    <label for="document-upload" class="block text-sm font-medium text-gray-700 mb-2">
+                        Upload ID Document (Required)
+                    </label>
+                    <div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-lg hover:border-custom-red transition-colors">
+                        <div class="space-y-1 text-center">
+                            <svg class="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
+                                <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                            <div class="flex text-sm text-gray-600">
+                                <label for="document-upload" class="relative cursor-pointer bg-white rounded-md font-medium text-custom-red hover:text-custom-red focus-within:outline-none">
+                                    <span>Upload a file</span>
+                                    <input id="document-upload" name="document-upload" type="file" accept="image/*" required class="sr-only">
+                                </label>
+                                <p class="pl-1">or drag and drop</p>
+                            </div>
+                            <p class="text-xs text-gray-500">PNG, JPG up to 10MB</p>
+                        </div>
+                    </div>
+                    <!-- Selected file preview -->
+                    <div id="document-preview" class="mt-3 hidden">
+                        <div class="flex items-center gap-3">
+                            <img id="document-preview-img" class="h-16 w-16 object-cover rounded border border-gray-200" alt="Selected document preview">
+                            <div class="text-sm text-gray-700">
+                                <p id="document-preview-name" class="font-medium"></p>
+                                <p class="text-xs text-gray-500">This is the file that will be uploaded.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Medical Confirmation -->
+                <div class="bg-red-50 p-6 rounded-lg border-l-4 border-custom-red">
+                    <div class="flex items-start">
+                        <input id="medical-conditions" name="medical-conditions" type="checkbox" required
+                            class="mt-1 w-5 h-5 text-custom-red focus:ring-custom-red border-gray-300 rounded">
+                        <label for="medical-conditions" class="ml-3 text-sm text-gray-700">
+                            <span class="font-semibold">Medical Declaration:</span> I confirm that I have no pre-existing medical conditions that would prevent me from donating blood, including but not limited to heart disease, diabetes, or blood-borne infections.
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="flex justify-center pt-4">
+                    <button type="submit" class="register-button px-12 py-4 text-white font-semibold rounded-lg shadow-lg">
+                        <span class="flex items-center">
+                            <svg class="h-5 w-5 mr-2" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                            </svg>
+                            Register as Donor
+                        </span>
+                    </button>
+                </div>
+                
+                <!-- Live Location Controls -->
+                <div id="live-location-block" class="hidden mt-6 bg-red-50 p-4 rounded-lg border border-red-100">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-semibold text-gray-800">Share Live Location</p>
+                            <p id="live-location-status" class="text-xs text-gray-500">Idle</p>
+                        </div>
+                        <div class="space-x-2">
+                            <button type="button" id="startLiveLocationBtn" class="px-4 py-2 bg-custom-red text-white rounded-lg hover:bg-opacity-90 transition-colors hidden">Start</button>
+                            <button type="button" id="stopLiveLocationBtn" class="px-4 py-2 bg-white border border-custom-red text-custom-red rounded-lg hover:bg-red-50 transition-colors">Stop</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full bg-white border-t border-gray-200 relative z-10">
+        <div class="max-w-7xl mx-auto px-6 py-8 text-center">
+            <p class="text-sm font-semibold text-gray-700 mb-1">Official Rights</p>
+            <p class="text-xs text-gray-500">Copyright © 2023 - 2025. All Rights Reserved. Site Designed & Maintained By BloodBridge.com</p>
+        </div>
+    </footer>
+
+    <script>
+        const indianDistricts = {
+            "Maharashtra": ["Pune", "Mumbai City", "Nagpur", "Nashik", "Thane"],
+            "Karnataka": ["Bengaluru Urban", "Mysuru", "Mangaluru"],
+            "Tamil Nadu": ["Chennai", "Coimbatore", "Madurai"],
+            "Gujarat": ["Ahmedabad", "Surat", "Vadodara"],
+            "Rajasthan": ["Jaipur", "Jodhpur", "Udaipur"]
+        };
+
+        const indianCities = {
+            "Pune": ["Pune City", "Pimpri-Chinchwad"],
+            "Mumbai City": ["Mumbai"],
+            "Bengaluru Urban": ["Bengaluru"],
+            "Chennai": ["Chennai City"],
+            "Ahmedabad": ["Ahmedabad City"]
+        };
+
+        const stateSelect = document.getElementById('state');
+        const districtSelect = document.getElementById('district');
+        const citySelect = document.getElementById('city');
+        const uploadInput = document.getElementById('document-upload');
+        const previewContainer = document.getElementById('document-preview');
+        const previewImg = document.getElementById('document-preview-img');
+        const previewName = document.getElementById('document-preview-name');
+
+        stateSelect.addEventListener('change', function() {
+            const selectedState = this.value;
+            districtSelect.innerHTML = '<option value="">Select District</option>';
+            citySelect.innerHTML = '<option value="">Select City</option>';
+
+            if (selectedState && indianDistricts[selectedState]) {
+                indianDistricts[selectedState].forEach(district => {
+                    const option = document.createElement('option');
+                    option.value = district;
+                    option.textContent = district;
+                    districtSelect.appendChild(option);
+                });
+            }
+        });
+
+        districtSelect.addEventListener('change', function() {
+            const selectedDistrict = this.value;
+            citySelect.innerHTML = '<option value="">Select City</option>';
+
+            if (selectedDistrict && indianCities[selectedDistrict]) {
+                indianCities[selectedDistrict].forEach(city => {
+                    const option = document.createElement('option');
+                    option.value = city;
+                    option.textContent = city;
+                    citySelect.appendChild(option);
+                });
+            }
+        });
+
+        // Preview selected document (image) and show filename
+        uploadInput.addEventListener('change', function() {
+            previewContainer.classList.add('hidden');
+            previewImg.removeAttribute('src');
+            previewName.textContent = '';
+
+            if (!this.files || this.files.length === 0) return;
+            const file = this.files[0];
+            previewName.textContent = file.name;
+            if (file.type && file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    previewImg.src = e.target.result;
+                    previewContainer.classList.remove('hidden');
+                };
+                reader.readAsDataURL(file);
+            } else {
+                // Non-image (should be blocked by accept), just show name
+                previewContainer.classList.remove('hidden');
+            }
+        });
+
+        document.getElementById('registration-form').addEventListener('submit', async function(event) {
+            event.preventDefault();
+
+            const statusMessage = document.getElementById('status-message');
+            const uploadInput = document.getElementById('document-upload');
+            const maxBytes = 10 * 1024 * 1024; // 10 MB
+
+            // Validate required upload, type, and size
+            if (!uploadInput.files || uploadInput.files.length === 0) {
+                statusMessage.textContent = "Please upload an ID document (image up to 10 MB).";
+                statusMessage.classList.remove('hidden', 'bg-green-100', 'text-green-800');
+                statusMessage.classList.add('bg-red-100', 'text-red-800');
+                statusMessage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+            const file = uploadInput.files[0];
+            if (!file.type || !file.type.startsWith('image/')) {
+                statusMessage.textContent = "Only image files are allowed (PNG, JPG).";
+                statusMessage.classList.remove('hidden', 'bg-green-100', 'text-green-800');
+                statusMessage.classList.add('bg-red-100', 'text-red-800');
+                statusMessage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+            if (file.size > maxBytes) {
+                statusMessage.textContent = "File too large. Maximum size is 10 MB.";
+                statusMessage.classList.remove('hidden', 'bg-green-100', 'text-green-800');
+                statusMessage.classList.add('bg-red-100', 'text-red-800');
+                statusMessage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+            
+            if (!document.getElementById('medical-conditions').checked) {
+                statusMessage.textContent = "Please confirm the medical declaration.";
+                statusMessage.classList.remove('hidden', 'bg-green-100', 'text-green-800');
+                statusMessage.classList.add('bg-red-100', 'text-red-800');
+                statusMessage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+
+            const formData = new FormData(this);
+            try {
+                const token = localStorage.getItem('bb_token');
+                const res = await fetch(`${API_BASE}/api/donors`, {
+                    method: 'POST',
+                    headers: token ? { 'Authorization': `Bearer ${token}` } : {},
+                    body: formData
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    statusMessage.textContent = data.error || 'Failed to register donor';
+                    statusMessage.classList.remove('hidden', 'bg-green-100', 'text-green-800');
+                    statusMessage.classList.add('bg-red-100', 'text-red-800');
+                    statusMessage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    return;
+                }
+                statusMessage.textContent = "Registration successful! Thank you for becoming a blood donor.";
+                statusMessage.classList.remove('hidden', 'bg-red-100', 'text-red-800');
+                statusMessage.classList.add('bg-green-100', 'text-green-800');
+                statusMessage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                // Store donor ID and reveal live location controls
+                try {
+                    const donorId = (data.donorId || data.id || data.donor?.id);
+                    if (donorId) {
+                        localStorage.setItem('bb_donor_id', String(donorId));
+                        document.getElementById('live-location-block').classList.remove('hidden');
+                        // Auto-start live location sharing once registered
+                        startGeoWatch();
+                    }
+                } catch (e) {}
+                setTimeout(() => { /* Keep form data; sharing continues in background while tab open */ }, 1500);
+            } catch (e) {
+                alert('Network error. Please try again');
+            }
+        });
+
+        // Live location sharing controls
+        let geoWatchId = null;
+        async function postLocation(donorId, coords) {
+            try {
+                await fetch(`${API_BASE}/api/donors/${donorId}/location`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ lat: coords.latitude, lng: coords.longitude, accuracy: coords.accuracy })
+                });
+            } catch (_) {}
+        }
+
+        function getDonorId() {
+            const idStr = localStorage.getItem('bb_donor_id');
+            const id = idStr ? parseInt(idStr, 10) : NaN;
+            return Number.isFinite(id) && id > 0 ? id : null;
+        }
+
+        const liveBlock = document.getElementById('live-location-block');
+        const liveStatus = document.getElementById('live-location-status');
+        const startBtn = document.getElementById('startLiveLocationBtn');
+        const stopBtn = document.getElementById('stopLiveLocationBtn');
+
+        // Reveal live block if donor id already present (returning donor)
+        if (getDonorId()) {
+            liveBlock.classList.remove('hidden');
+        }
+
+        async function startGeoWatch() {
+            const donorId = getDonorId();
+            if (!donorId) return;
+            if (!navigator.geolocation) {
+                liveStatus.textContent = 'Geolocation not supported';
+                return;
+            }
+            if (geoWatchId !== null) return; // Already watching
+            try {
+                // If permission already granted, start watch immediately
+                if (navigator.permissions && navigator.permissions.query) {
+                    try {
+                        const perm = await navigator.permissions.query({ name: 'geolocation' });
+                        if (perm.state === 'granted') {
+                            // proceed
+                        }
+                    } catch (_) {}
+                }
+            } catch (_) {}
+            liveStatus.textContent = 'Starting…';
+            geoWatchId = navigator.geolocation.watchPosition(
+                async (pos) => {
+                    liveStatus.textContent = `Sharing @ ${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`;
+                    await postLocation(donorId, pos.coords);
+                },
+                (err) => {
+                    liveStatus.textContent = `Error: ${err.message}`;
+                },
+                { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 }
+            );
+        }
+
+        startBtn.addEventListener('click', () => {
+            startGeoWatch();
+        });
+
+        stopBtn.addEventListener('click', () => {
+            if (geoWatchId !== null) {
+                navigator.geolocation.clearWatch(geoWatchId);
+                geoWatchId = null;
+            }
+            liveStatus.textContent = 'Idle';
+        });
+
+        // Auto-start live location on page load if donor has already registered
+        window.addEventListener('load', () => {
+            if (getDonorId()) {
+                startGeoWatch();
+            }
+        });
+    </script>
+</body>
+</html>

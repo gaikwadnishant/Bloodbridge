@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us - BloodBridge</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'custom-red': '#C9184A',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f8f9fa 0%, #fef5f8 50%, #f8f9fa 100%);
+            background-attachment: fixed;
+        }
+
+        /* Animated gradient background */
+        @keyframes gradientShift {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+        .gradient-bg {
+            background: linear-gradient(-45deg, #fef5f8, #f8f9fa, #fff5f7, #f8f9fa);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+        }
+
+        /* Fade-in animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+
+        .fade-in-delay-1 {
+            animation: fadeIn 0.8s ease-out 0.2s forwards;
+            opacity: 0;
+        }
+
+        .fade-in-delay-2 {
+            animation: fadeIn 0.8s ease-out 0.4s forwards;
+            opacity: 0;
+        }
+
+        .fade-in-delay-3 {
+            animation: fadeIn 0.8s ease-out 0.6s forwards;
+            opacity: 0;
+        }
+
+        
+
+        /* Logo container hover */
+        .logo-container {
+            transition: transform 0.3s ease;
+        }
+
+        .logo-container:hover {
+            transform: scale(1.02);
+        }
+
+        /* Navigation link hover */
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: #C9184A;
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* Image hover effect */
+        .about-image {
+            transition: all 0.5s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .about-image img {
+            transition: transform 0.5s ease;
+        }
+
+        .about-image:hover img {
+            transform: scale(1.05);
+        }
+
+        .about-image::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(201, 24, 74, 0.1), transparent);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .about-image:hover::after {
+            opacity: 1;
+        }
+
+        /* Card gradient border */
+        .info-card {
+            position: relative;
+            background: white;
+            transition: all 0.3s ease;
+        }
+
+        .info-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 0.75rem;
+            padding: 2px;
+            background: linear-gradient(135deg, rgba(201, 24, 74, 0.3), rgba(201, 24, 74, 0.1));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        .info-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(201, 24, 74, 0.15);
+        }
+
+        /* Section header with accent bar */
+        .section-header {
+            position: relative;
+            padding-left: 16px;
+        }
+
+        .section-header::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(to bottom, #C9184A, #FF6B9D);
+            border-radius: 2px;
+        }
+
+        /* Floating particles */
+        .floating-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes particleFloat {
+            0%, 100% {
+                transform: translateY(0) translateX(0);
+                opacity: 0.2;
+            }
+            50% {
+                transform: translateY(-30px) translateX(15px);
+                opacity: 0.4;
+            }
+        }
+
+        .particle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: #C9184A;
+            border-radius: 50%;
+            opacity: 0.2;
+            animation: particleFloat 8s ease-in-out infinite;
+        }
+
+        .particle:nth-child(1) { left: 15%; top: 25%; animation-delay: 0s; }
+        .particle:nth-child(2) { left: 35%; top: 55%; animation-delay: 2s; }
+        .particle:nth-child(3) { left: 55%; top: 35%; animation-delay: 4s; }
+        .particle:nth-child(4) { left: 75%; top: 65%; animation-delay: 6s; }
+        .particle:nth-child(5) { left: 85%; top: 45%; animation-delay: 1s; }
+
+        /* Icon pulse */
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .pulse-icon {
+            animation: pulse 2s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="gradient-bg">
+
+    <!-- Floating particles background -->
+    <div class="floating-particles">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="w-full bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center space-x-3 logo-container">
+                <div class="h-11 w-11 bg-custom-red rounded-lg flex items-center justify-center shadow-sm">
+                    <svg class="h-6 w-6 text-white" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl font-semibold text-custom-red tracking-tight">BloodBridge</h1>
+                    <p class="text-xs text-gray-500 font-medium">Where strangers become friends</p>
+                </div>
+            </div>
+            <nav class="flex items-center space-x-6">
+                <a href="Home.html" class="nav-link text-gray-700 font-medium hover:text-custom-red px-3 py-2">Home</a>
+            </nav>
+        </div>
+        
+    </header>
+
+    <!-- Main Content -->
+    <div class="max-w-7xl mx-auto px-6 py-16 relative z-10">
+        <!-- Page Title -->
+        <div class="text-center mb-16 fade-in">
+            <h1 class="text-5xl md:text-6xl font-bold text-custom-red mb-4">About Us</h1>
+            <p class="text-gray-600 text-lg">Building bridges between donors and those in need</p>
+        </div>
+
+        <!-- Main Content Section -->
+        <div class="flex flex-col lg:flex-row items-center gap-12 lg:gap-16 mb-16">
+            <!-- Left Text Section -->
+            <div class="w-full lg:w-1/2 space-y-8 fade-in-delay-1">
+                <div>
+                    <h2 class="section-header text-2xl font-bold text-gray-800 mb-4">Why BloodBridge?</h2>
+                    <p class="text-gray-600 leading-relaxed">
+                        Have you witnessed a loved one frantically searching for a blood donor when blood banks run out of stock and donors are unreachable? Have you seen lives lost simply because a donor wasn't available at the critical moment? This urgent need inspired our foundation.
+                    </p>
+                </div>
+                
+                <p class="text-gray-600 leading-relaxed">
+                    <span class="font-semibold text-custom-red">BloodBridge</span> is an organization that connects voluntary blood donors with those in desperate need on a common platform. Through our website, we connect willing donors with those who need timely support in their most critical hours.
+                </p>
+            </div>
+
+            <!-- Right Image Section -->
+            <div class="w-full lg:w-1/2 flex justify-center fade-in-delay-2">
+                <div class="about-image rounded-2xl overflow-hidden shadow-2xl w-full lg:w-4/5">
+                    <img src="blood-transfusion-person-art-collage-600nw-2214042181.webp" alt="Blood donation illustration" class="w-full h-96 object-cover">
+                </div>
+            </div>
+        </div>
+
+        <!-- Mission, Vision, Motto Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 fade-in-delay-3">
+            <!-- Mission Card -->
+            <div class="info-card p-8 rounded-xl">
+                <div class="flex items-center space-x-3 mb-4">
+                    <div class="h-12 w-12 bg-red-100 rounded-lg flex items-center justify-center pulse-icon">
+                        <svg class="h-6 w-6 text-custom-red" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800">Our Mission</h3>
+                </div>
+                <p class="text-gray-600 leading-relaxed">
+                    To fulfill every blood request in the country with a promising web portal and motivated individuals willing to donate blood.
+                </p>
+            </div>
+
+            <!-- Vision Card -->
+            <div class="info-card p-8 rounded-xl">
+                <div class="flex items-center space-x-3 mb-4">
+                    <div class="h-12 w-12 bg-blue-100 rounded-lg flex items-center justify-center pulse-icon">
+                        <svg class="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800">Our Vision</h3>
+                </div>
+                <p class="text-gray-600 leading-relaxed">
+                    To be "The hope of every Indian in search of a voluntary blood donor"
+                </p>
+            </div>
+
+            <!-- Motto Card -->
+            <div class="info-card p-8 rounded-xl">
+                <div class="flex items-center space-x-3 mb-4">
+                    <div class="h-12 w-12 bg-purple-100 rounded-lg flex items-center justify-center pulse-icon">
+                        <svg class="h-6 w-6 text-purple-600" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-800">Our Motto</h3>
+                </div>
+                <p class="text-gray-600 leading-relaxed">
+                    "Donate blood to save the most precious human life"
+                </p>
+            </div>
+        </div>
+
+        <!-- Call to Action -->
+        <div class="mt-16 text-center fade-in">
+            <div class="inline-flex flex-col items-center space-y-4 bg-white p-8 rounded-2xl shadow-lg">
+                <h3 class="text-2xl font-bold text-gray-800">Ready to Make a Difference?</h3>
+                <p class="text-gray-600 max-w-2xl">
+                    Join our community of heroes and help save lives through blood donation. Every donation counts.
+                </p>
+                <a href="Registration.html" class="bg-custom-red text-white font-semibold px-8 py-3 rounded-lg shadow-md hover:bg-opacity-90 transition-all hover:shadow-xl hover:scale-105">
+                    Get Started Today
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="w-full bg-white border-t border-gray-200 mt-16 relative z-10">
+        <div class="max-w-7xl mx-auto px-6 py-8 text-center">
+            <p class="text-sm font-semibold text-gray-700 mb-1">Official Rights</p>
+            <p class="text-xs text-gray-500">Copyright © 2023 - 2025. All Rights Reserved. Site Designed & Maintained By BloodBridge.com</p>
+        </div>
+    </footer>
+
+</body>
+</html>
